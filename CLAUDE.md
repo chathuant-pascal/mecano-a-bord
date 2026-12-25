@@ -639,9 +639,14 @@ EXACTEMENT au code et à l'offre). Ne jamais modifier un affichage à la main.
     → écran app (privacy_policy_screen.dart) + page publique confidentialite.html
 - docs-projet/juridique/CGV_MECANO_A_BORD.md
     → page publique cgv.html + CGV_SYSTEMEIO.txt (à coller dans Systeme.io)
+- docs-projet/juridique/MENTIONS_LEGALES.md (depuis le 25/12/2026)
+    → page publique mentions-legales.html ; le bloc de l'app
+      (mab_legal_mentions_body.dart + mab_editeur.dart) est écrit à la main,
+      le vérificateur contrôle qu'il est identique mot pour mot
 Pages publiques à la racine du dépôt principal (GitHub Pages, hors verrou
-de licence) : https://chathuant-pascal.github.io/mecano-a-bord/confidentialite.html
-et /cgv.html — ce sont les adresses à donner à Google Play et à l'App Store
+de licence) : https://chathuant-pascal.github.io/mecano-a-bord/confidentialite.html,
+/cgv.html et /mentions-legales.html (lien aussi sur l'écran du verrou de la
+formation) — ce sont les adresses à donner à Google Play et à l'App Store
 (puis https://mecanoabord.fr/... quand le domaine sera branché ; GitHub
 redirige alors automatiquement les anciennes adresses).
 

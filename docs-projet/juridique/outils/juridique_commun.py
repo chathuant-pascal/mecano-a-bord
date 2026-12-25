@@ -8,8 +8,16 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')
 JURIDIQUE = os.path.join(ROOT, 'docs-projet', 'juridique')
 MASTER_CONFIDENTIALITE = os.path.join(JURIDIQUE, 'POLITIQUE_CONFIDENTIALITE.md')
 MASTER_CGV = os.path.join(JURIDIQUE, 'CGV_MECANO_A_BORD.md')
+MASTER_MENTIONS = os.path.join(JURIDIQUE, 'MENTIONS_LEGALES.md')
 PAGE_CONFIDENTIALITE = os.path.join(ROOT, 'confidentialite.html')
 PAGE_CGV = os.path.join(ROOT, 'cgv.html')
+PAGE_MENTIONS = os.path.join(ROOT, 'mentions-legales.html')
+APP_LIB = os.path.join(ROOT, 'mecano_a_bord', 'lib')
+ECRAN_MENTIONS_APP = os.path.join(APP_LIB, 'widgets', 'mab_legal_mentions_body.dart')
+CONSTANTES_APP = [os.path.join(APP_LIB, 'config', 'mab_editeur.dart'),
+                  os.path.join(APP_LIB, 'config', 'mab_contact.dart')]
+# SIRET (« 531 007 128 00071 ») : affiché sur une seule ligne dans les pages web.
+SIRET = re.compile(r'\b\d{3} \d{3} \d{3} \d{5}\b')
 TEXTE_SYSTEMEIO = os.path.join(JURIDIQUE, 'CGV_SYSTEMEIO.txt')
 # Adresse e-mail unique du service client : dans l'app, elle n'existe que dans
 # lib/config/mab_contact.dart (constante kEmailClient).

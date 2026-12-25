@@ -1,8 +1,9 @@
-"""Régénère les deux pages publiques, à la racine du dépôt principal, à partir
+"""Régénère les trois pages publiques, à la racine du dépôt principal, à partir
 des textes maîtres (sans aucune recopie à la main) :
 
     confidentialite.html  <-  docs-projet/juridique/POLITIQUE_CONFIDENTIALITE.md
     cgv.html              <-  docs-projet/juridique/CGV_MECANO_A_BORD.md
+    mentions-legales.html <-  docs-projet/juridique/MENTIONS_LEGALES.md
 
 À lancer APRÈS chaque modification d'un texte maître :
     python docs-projet/juridique/outils/generer_pages_publiques.py
@@ -11,12 +12,14 @@ puis vérifier (voir README.md de ce dossier).
 Adresses publiques (GitHub Pages) :
     https://chathuant-pascal.github.io/mecano-a-bord/confidentialite.html
     https://chathuant-pascal.github.io/mecano-a-bord/cgv.html
+    https://chathuant-pascal.github.io/mecano-a-bord/mentions-legales.html
 (puis https://mecanoabord.fr/... quand le nom de domaine sera branché).
 """
 import html, os, re, sys
 
-from juridique_commun import (ITALIQUE, MASTER_CGV, MASTER_CONFIDENTIALITE, PAGE_CGV,
-                              PAGE_CONFIDENTIALITE, decouper, lire_maitre)
+from juridique_commun import (ITALIQUE, MASTER_CGV, MASTER_CONFIDENTIALITE, MASTER_MENTIONS,
+                              PAGE_CGV, PAGE_CONFIDENTIALITE, PAGE_MENTIONS, SIRET, decouper,
+                              lire_maitre)
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -29,6 +32,8 @@ def en_ligne(s):
     s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
     s = ITALIQUE.sub(r'<em>\1</em>', s)
     s = s.replace(E_MAIL, '<a href="mailto:' + E_MAIL + '">' + E_MAIL + '</a>')
+    # SIRET sur une seule ligne (sans caractère spécial : la recherche marche toujours)
+    s = SIRET.sub(r'<span class="nowrap">\g<0></span>', s)
     return s
 
 
@@ -131,6 +136,7 @@ PAGE = """<!doctype html>
   footer {{ margin-top: 3em; padding-bottom: 32px; border-top: 1px solid var(--bordure); }}
   footer nav {{ display: flex; flex-wrap: wrap; gap: 4px 20px; }}
   footer a {{ display: inline-block; padding: 12px 0; min-height: 48px; }}
+  .nowrap {{ white-space: nowrap; }}
 </style>
 </head>
 <body>
@@ -142,6 +148,7 @@ PAGE = """<!doctype html>
 </main>
 <footer>
 <nav>
+  <a href="mentions-legales.html">Mentions légales</a>
   <a href="confidentialite.html">Politique de confidentialité</a>
   <a href="cgv.html">Conditions générales de vente</a>
   <a href="mailto:{email}">{email}</a>
@@ -169,3 +176,5 @@ generer(MASTER_CONFIDENTIALITE, PAGE_CONFIDENTIALITE,
         'Politique de confidentialité de Mécano à Bord : données utilisées, durées, vos droits.')
 generer(MASTER_CGV, PAGE_CGV,
         'Conditions générales de vente de l\'offre Mécano à Bord.')
+generer(MASTER_MENTIONS, PAGE_MENTIONS,
+        'Mentions légales et conditions d\'utilisation de Mécano à Bord : éditeur, hébergement.')

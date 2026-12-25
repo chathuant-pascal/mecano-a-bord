@@ -2271,6 +2271,18 @@
       text-decoration: none;
     }
     #mab-gate-achat:hover { color: var(--rouge-principal); }
+    /* Mentions légales publiques : consultables sans code de licence */
+    #mab-gate-mentions {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      margin-top: 6px;
+      color: var(--texte-discret);
+      font-size: 13px;
+      text-decoration: underline;
+    }
+    #mab-gate-mentions:hover { color: var(--rouge-principal); }
+    .nowrap { white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -2288,6 +2300,7 @@
       <button id="mab-gate-btn" onclick="mabVerifierEtDebloquer()">Débloquer l'accès</button>
       <p id="mab-gate-erreur"></p>
       <a id="mab-gate-achat" href="https://mecanoabord.fr" target="_blank">Pas encore de licence ? Découvrir la formation →</a>
+      <a id="mab-gate-mentions" href="https://chathuant-pascal.github.io/mecano-a-bord/mentions-legales.html" target="_blank" rel="noopener">Mentions légales</a>
     </div>
   </div>
 
@@ -4772,7 +4785,7 @@
         Application et formation : Mécano à Bord<br>
         Éditeur : Pascal Chathuant, Entrepreneur individuel (EI)<br>
         Adresse : L'Anse des Îles, section Cluny, 97115 Sainte-Rose, Guadeloupe, France<br>
-        SIREN : 531 007 128 — SIRET : 531 007 128 00071<br>
+        SIREN : 531 007 128 — SIRET : <span class="nowrap">531 007 128 00071</span><br>
         Téléphone : +590 690 55 80 77<br>
         Contact : mecanoabord@gmail.com<br>
         Directeur de la publication : Pascal Chathuant

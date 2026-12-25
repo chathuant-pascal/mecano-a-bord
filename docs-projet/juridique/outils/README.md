@@ -6,9 +6,10 @@ Chaque texte juridique ne s'écrit **qu'à un seul endroit**, son « texte maît
 |---|---|
 | `docs-projet/juridique/POLITIQUE_CONFIDENTIALITE.md` | écran de l'app `mecano_a_bord/lib/screens/privacy_policy_screen.dart` ; page publique `confidentialite.html` (racine du dépôt) |
 | `docs-projet/juridique/CGV_MECANO_A_BORD.md` | page publique `cgv.html` (racine du dépôt) ; texte à coller dans Systeme.io `docs-projet/juridique/CGV_SYSTEMEIO.txt` |
+| `docs-projet/juridique/MENTIONS_LEGALES.md` | page publique `mentions-legales.html` (racine du dépôt). ⚠️ Exception : le bloc de l'app `mecano_a_bord/lib/widgets/mab_legal_mentions_body.dart` (+ constantes `lib/config/mab_editeur.dart`, `mab_contact.dart`) est écrit à la main ; le vérificateur contrôle qu'il dit **mot pour mot** la même chose. Toujours modifier les deux. |
 
-Adresses publiques : `https://chathuant-pascal.github.io/mecano-a-bord/confidentialite.html` et `.../cgv.html`
-(puis `https://mecanoabord.fr/confidentialite.html` et `/cgv.html` quand le nom de domaine sera branché).
+Adresses publiques : `https://chathuant-pascal.github.io/mecano-a-bord/confidentialite.html`, `.../cgv.html` et `.../mentions-legales.html`
+(puis `https://mecanoabord.fr/...` quand le nom de domaine sera branché). Les trois pages se renvoient l'une à l'autre (pied de page) ; le SIRET y reste sur une seule ligne (`white-space: nowrap`).
 
 ## Après chaque modification d'un texte maître
 
@@ -34,4 +35,4 @@ Depuis la racine `Mecano A Bord/` :
 
 - `juridique_commun.py` : lecture des textes maîtres, commune aux autres scripts (ne se lance pas seul).
 - `generer_ecran_confidentialite.py`, `generer_pages_publiques.py`, `generer_cgv_systemeio.py` : génération.
-- `verifier_textes_juridiques.py` : vérification des 4 affichages.
+- `verifier_textes_juridiques.py` : vérification des 6 affichages (écran de confidentialité, 3 pages publiques, texte Systeme.io, Mentions légales de l'app).

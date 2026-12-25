@@ -5,6 +5,9 @@
     3. page publique           cgv.html                    <- CGV_MECANO_A_BORD.md
     4. texte pour Systeme.io   CGV_SYSTEMEIO.txt           <- CGV_MECANO_A_BORD.md
        (le tableau devient une liste : chaque case du tableau doit s'y retrouver)
+    5. page publique           mentions-legales.html       <- MENTIONS_LEGALES.md
+    6. Mentions légales app    mab_legal_mentions_body.dart <- MENTIONS_LEGALES.md
+       (constantes de mab_editeur.dart et mab_contact.dart remplacées par leur valeur)
 
     python docs-projet/juridique/outils/verifier_textes_juridiques.py
 
@@ -12,9 +15,10 @@ Chaque ligne doit finir par « OK ». Sinon, relancer le script de génération 
 """
 import html, io, re, sys
 
-from juridique_commun import (EMAIL_CLIENT, ECRAN_APP, MASTER_CGV, MASTER_CONFIDENTIALITE, PAGE_CGV,
-                              PAGE_CONFIDENTIALITE, TEXTE_SYSTEMEIO, decouper, lire_maitre,
-                              mots, mots_maitre, sans_marques)
+from juridique_commun import (CONSTANTES_APP, EMAIL_CLIENT, ECRAN_APP, ECRAN_MENTIONS_APP,
+                              MASTER_CGV, MASTER_CONFIDENTIALITE, MASTER_MENTIONS, PAGE_CGV,
+                              PAGE_CONFIDENTIALITE, PAGE_MENTIONS, TEXTE_SYSTEMEIO, decouper,
+                              lire_maitre, mots, mots_maitre, sans_marques)
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -47,6 +51,32 @@ def texte_ecran():
     return texte.replace("\\'", "'").replace('\\n', '\n').replace('\\$', '$')
 
 
+def constantes_app():
+    """Valeurs des constantes de l'app (mab_editeur.dart, mab_contact.dart)."""
+    valeurs = {}
+    for chemin in CONSTANTES_APP:
+        dart = lire(chemin) or ''
+        for nom, expr in re.findall(r"const String (\w+) =\s*([^;]+);", dart):
+            if re.fullmatch(r'\w+', expr.strip()):  # alias : kDirecteurPublication = kEditeurNom
+                valeurs[nom] = valeurs.get(expr.strip(), '')
+                continue
+            litteral = ''.join(re.findall(r"'((?:[^'\\]|\\.)*)'", expr)).replace("\\'", "'")
+            valeurs[nom] = re.sub(r'\$(\w+)', lambda m: valeurs.get(m.group(1), m.group(0)), litteral)
+    return valeurs
+
+
+def texte_mentions_app():
+    """Texte affiché par le bloc Mentions légales de l'app (constantes remplacées)."""
+    dart = lire(ECRAN_MENTIONS_APP)
+    if dart is None:
+        return None
+    corps = dart.split('Widget build(')[1]
+    litteraux = re.findall(r"'((?:[^'\\]|\\.)*)'", corps)
+    texte = ' '.join(litteraux).replace("\\'", "'").replace('\\n', '\n')
+    valeurs = constantes_app()
+    return re.sub(r'\$(\w+)', lambda m: valeurs.get(m.group(1), m.group(0)), texte)
+
+
 def texte_page(chemin):
     page = lire(chemin)
     if page is None:
@@ -58,11 +88,16 @@ def texte_page(chemin):
 ok = True
 confidentialite = lire_maitre(MASTER_CONFIDENTIALITE)
 cgv = lire_maitre(MASTER_CGV)
+mentions = lire_maitre(MASTER_MENTIONS)
+# L'app affiche « Mentions légales & Conditions d'utilisation » sans « — Mécano à Bord ».
+mentions_app = re.sub(r'(?m)^(# .+?) — Mécano à Bord$', r'\1', mentions)
 
 for nom, attendu, obtenu in [
     ('écran app', confidentialite, texte_ecran()),
     ('confidentialite.html', confidentialite, texte_page(PAGE_CONFIDENTIALITE)),
     ('cgv.html', cgv, texte_page(PAGE_CGV)),
+    ('mentions-legales.html', mentions, texte_page(PAGE_MENTIONS)),
+    ('mentions légales app', mentions_app, texte_mentions_app()),
 ]:
     if obtenu is None:
         print('ABSENT  %s' % nom)

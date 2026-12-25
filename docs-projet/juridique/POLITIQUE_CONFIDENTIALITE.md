@@ -18,9 +18,9 @@ Cette politique explique, simplement, quelles données sont utilisées par l'app
 
 Le responsable du traitement est :
 
-Pascal Chathuant, Entrepreneur individuel (EI) — nom commercial **Mécano à Bord**
+Pascal Chathuant, Entrepreneur individuel (EI) — application et formation **Mécano à Bord**
 L'Anse des Îles, section Cluny, 97115 Sainte-Rose, Guadeloupe, France
-SIREN : 531 007 128 — SIRET : [SIRET]
+SIREN : 531 007 128 — SIRET : 531 007 128 00071
 E-mail : **mecanoabord@gmail.com** — Téléphone : +590 690 55 80 77
 
 Pour toute question sur vos données, écrivez à mecanoabord@gmail.com.
@@ -215,6 +215,6 @@ Cette politique peut être mise à jour, notamment lorsqu'une fonction évolue. 
 
 ## 13. Contact
 
-Mécano à Bord — Pascal Chathuant EI
+Pascal Chathuant EI — Mécano à Bord
 L'Anse des Îles, section Cluny, 97115 Sainte-Rose, Guadeloupe, France
 mecanoabord@gmail.com

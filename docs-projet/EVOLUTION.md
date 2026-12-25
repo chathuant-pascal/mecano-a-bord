@@ -6,6 +6,18 @@ Format : **AAAA-MM-JJ — Titre** puis résumé court (quoi, impact éventuel).
 
 ---
 
+## 2026-12-25 — SIRET et identité de l'éditeur (chantier `chantier-siret`)
+
+- **Registre vérifié par Pascal** : SIREN 531 007 128, **SIRET 531 007 128 00071**, Pascal Chathuant, Entrepreneur individuel (EI). Le nom commercial inscrit au registre n'est **jamais affiché** : partout « Mécano à Bord » (note dans CLAUDE.md). Mention « régime de la micro-entreprise » retirée des CGV (décision de Pascal). Adresse **inchangée** (« section Cluny ») : orthographe en cours de vérification → **B93**, bloquant avant publication.
+- **Branches** : dépôt principal `chantier-siret` créée depuis `chantier-confidentialite` (le `main` n'avait aucun commit absent) ; modifications non commitées de `BACKLOG.md` et `.claude/launch.json` copiées hors dépôt puis mises dans le stash `avant-chantier-siret`. Dépôt app : `chantier-siret` créée depuis `chantier-confidentialite`, puis fusion de `main` (correctif e-mail `kEmailClient` + B85), commit local `b72b3ac` autorisé par Pascal ; seul conflit : l'écran de confidentialité, régénéré. Le générateur de licences (B88) reste dans sa branche.
+- **Outils juridiques** : l'écran de confidentialité généré utilise désormais la constante `kEmailClient` (l'e-mail n'est écrit en dur qu'à un endroit de l'app, exigence du test du correctif e-mail) ; le vérificateur en tient compte (écran 2 612 mots, `confidentialite.html` 2 612, `cgv.html` 6 395, texte Systeme.io 6 240 + 31 cases : tout OK).
+- **Textes maîtres** : CGV (Vendeur) et politique de confidentialité (sections 1 et 13) : SIRET réel, « Application et formation : Mécano à Bord », signature « Pascal Chathuant EI — Mécano à Bord » ; pages publiques, texte Systeme.io et écran régénérés.
+- **App** : nouveau `lib/config/mab_editeur.dart` (constantes, sans dépendance, Android + iPhone) ; Mentions légales : identité complète (EI, adresse, SIREN, SIRET, téléphone, e-mail, directeur de la publication). Nouveau `test/mab_editeur_test.dart` (9 tests : identité, même SIRET dans l'écran de confidentialité, plus de `[SIRET` ni `00048`, aucun « KaribDiag », SIRET et adresse écrits à un seul endroit). **Tests : 376 → 385** (376 après la fusion). `flutter analyze` : 0 erreur, 0 avertissement (44 « info » inchangées, B80).
+- **Formation web** : bloc Éditeur des mentions légales complété (mêmes informations), UTF-8 sans BOM conservé (Règle 7).
+- **Non vérifié** : rendu visuel des mentions légales (Samsung, iPhone) et de la formation ; pages non publiées (branches non fusionnées, condition B72).
+
+---
+
 ## 2026-10-12 — Politique de confidentialité (B72) et pages juridiques publiques
 
 - **Texte maître unique** : `docs-projet/juridique/POLITIQUE_CONFIDENTIALITE.md` (13 sections, vouvoiement), rédigé d'après un audit du code. Corrige les affirmations fausses de l'ancienne version (base locale « chiffrée », autorisations localisation/stockage, « rien n'est envoyé à un serveur » sur la formation web, effacement « en désinstallant ») et décrit enfin : données de licence, données d'achat (Systeme.io, Amazon), rapports Crashlytics/Performance (intérêt légitime), assistant IA, recherche par plaque, saisie vocale, Google Fonts, bases légales, durées, destinataires, transferts (Canada, États-Unis, Chine selon l'IA choisie), droits et CNIL. **Nouvel usage annoncé** : vérification de la garantie commerciale 14 jours (Module 0 exclu). Autorisations décrites **au lancement** (BLE, Android + iPhone) → vérification obligatoire avant publication (B78, étape 9 de `PLAN_OBD_BLE.md`).

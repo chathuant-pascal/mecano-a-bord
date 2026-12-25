@@ -11,6 +11,9 @@ MASTER_CGV = os.path.join(JURIDIQUE, 'CGV_MECANO_A_BORD.md')
 PAGE_CONFIDENTIALITE = os.path.join(ROOT, 'confidentialite.html')
 PAGE_CGV = os.path.join(ROOT, 'cgv.html')
 TEXTE_SYSTEMEIO = os.path.join(JURIDIQUE, 'CGV_SYSTEMEIO.txt')
+# Adresse e-mail unique du service client : dans l'app, elle n'existe que dans
+# lib/config/mab_contact.dart (constante kEmailClient).
+EMAIL_CLIENT = 'mecanoabord@gmail.com'
 ECRAN_APP = os.path.join(ROOT, 'mecano_a_bord', 'lib', 'screens', 'privacy_policy_screen.dart')
 
 NOTE = re.compile(r'<!-- NOTE-PASCAL-DEBUT -->.*?<!-- NOTE-PASCAL-FIN -->\n?', re.S)

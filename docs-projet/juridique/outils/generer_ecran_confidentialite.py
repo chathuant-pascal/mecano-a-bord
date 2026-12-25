@@ -8,6 +8,8 @@ puis vérifier (voir README.md de ce dossier).
 """
 import io, os, re, subprocess, sys, textwrap
 
+from juridique_commun import EMAIL_CLIENT
+
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 MASTER = os.path.join(ROOT, 'docs-projet', 'juridique', 'POLITIQUE_CONFIDENTIALITE.md')
@@ -42,6 +44,10 @@ for i in range(1, len(blocks), 3):
 def dart_str(s, indent):
     """Chaîne Dart entre apostrophes, découpée en littéraux adjacents."""
     s = s.replace('\\', '\\\\').replace("'", "\\'").replace('$', '\\$')
+    # L'adresse e-mail n'est écrite en dur qu'à un seul endroit de l'app
+    # (lib/config/mab_contact.dart, vérifié par test/email_contact_test.dart) :
+    # l'écran utilise la constante kEmailClient.
+    s = s.replace(EMAIL_CLIENT, '$kEmailClient')
     parts = []
     for para in re.split(r'(\n)', s):
         if para == '\n':
@@ -70,6 +76,7 @@ out.append("""// privacy_policy_screen.dart — Mécano à Bord
 // stores affichent exactement la même politique.
 
 import 'package:flutter/material.dart';
+import 'package:mecano_a_bord/config/mab_contact.dart';
 import 'package:mecano_a_bord/theme/mab_theme.dart';
 import 'package:mecano_a_bord/widgets/mab_watermark_background.dart';
 

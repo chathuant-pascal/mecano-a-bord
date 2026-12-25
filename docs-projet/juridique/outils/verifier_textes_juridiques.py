@@ -12,7 +12,7 @@ Chaque ligne doit finir par « OK ». Sinon, relancer le script de génération 
 """
 import html, io, re, sys
 
-from juridique_commun import (ECRAN_APP, MASTER_CGV, MASTER_CONFIDENTIALITE, PAGE_CGV,
+from juridique_commun import (EMAIL_CLIENT, ECRAN_APP, MASTER_CGV, MASTER_CONFIDENTIALITE, PAGE_CGV,
                               PAGE_CONFIDENTIALITE, TEXTE_SYSTEMEIO, decouper, lire_maitre,
                               mots, mots_maitre, sans_marques)
 
@@ -43,7 +43,8 @@ def texte_ecran():
         return None
     corps = dart.split("complètes →',")[1].split('class _Section')[0]
     litteraux = re.findall(r"'((?:[^'\\]|\\.)*)'", corps)
-    return ' '.join(litteraux).replace("\\'", "'").replace('\\n', '\n').replace('\\$', '$')
+    texte = ' '.join(litteraux).replace('$kEmailClient', EMAIL_CLIENT)
+    return texte.replace("\\'", "'").replace('\\n', '\n').replace('\\$', '$')
 
 
 def texte_page(chemin):

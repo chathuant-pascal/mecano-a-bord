@@ -11,10 +11,10 @@ Version en vigueur au [DATE D'ENTRÉE EN VIGUEUR]
 
 Les présentes conditions générales de vente (ci-après « CGV ») sont proposées par :
 
-- **Pascal Chathuant, Entrepreneur individuel (EI)** — régime de la micro-entreprise
-- Nom commercial : **Mécano à Bord**
+- **Pascal Chathuant, Entrepreneur individuel (EI)**
+- Application et formation : **Mécano à Bord**
 - Adresse : L'Anse des Îles, section Cluny, 97115 Sainte-Rose, Guadeloupe, France
-- SIREN : 531 007 128 — SIRET : [SIRET]
+- SIREN : 531 007 128 — SIRET : 531 007 128 00071
 - [MENTION TVA]
 - E-mail (service client) : mecanoabord@gmail.com
 - Téléphone : +590 690 55 80 77

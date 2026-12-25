@@ -43,7 +43,9 @@ désormais faits). Les utiliser comme description fonctionnelle, jamais comme
 - **Nom** : Pascal Chathuant
 - **Localisation** : Sainte-Rose, Guadeloupe
 - **Profession** : Électromécanicien et entrepreneur, 25+ ans d'expérience en préparation/reprogrammation moteur
-- **Statut** : entrepreneur individuel (EI), entreprise créée le 21/09/2026 (SIREN 531007128) — **SIRET encore attendu**
+- **Statut** : entrepreneur individuel (EI), entreprise créée le 21/09/2026 — SIREN 531 007 128 — **SIRET 531 007 128 00071** (registre vérifié le 25/12/2026 ; constantes de l'app : `lib/config/mab_editeur.dart`)
+- **Nom commercial au registre : KaribDiag votre mécano à bord. Ne jamais l'afficher dans le projet Mécano à Bord** (app, formation, CGV, politique de confidentialité : on écrit toujours « Mécano à Bord »).
+- **Adresse** : orthographe « Cluny / Clugny » en cours de vérification — ne rien modifier sans accord (BACKLOG B93)
 - **Niveau programmation** : Débutant complet — expliquer simplement, sans jargon
 - **Mode de travail** : Guidé pas à pas, une chose à la fois, validation avant de continuer, diagnostic (lecture seule) avant toute modification
 - **Règle absolue** : Ne jamais modifier un fichier sans avoir montré ce qui va être changé et obtenu l'accord de Pascal ; ne jamais commit/push sans accord explicite
@@ -376,11 +378,12 @@ Chantier « CONFORMITÉ » — prompt en 6 parties préparé par Claude (chat),
 - Politique de confidentialité (app + formation web) : ajouter le NOUVEL
   USAGE des données de progression (vérifier la garantie commerciale) —
   BLOQUANT avant mise en vente (B72).
-- Éditeur : Pascal Chathuant, Entrepreneur individuel (EI) — Nom commercial
-  Mécano à Bord — L'Anse des Îles, section Cluny, 97115 Sainte-Rose,
-  Guadeloupe, France — Tél. +590 690 55 80 77 — Directeur de la
-  publication : Pascal Chathuant — SIRET : placeholder visible
-  « [à compléter avant mise en vente] » — Site de vente :
+- Éditeur : Pascal Chathuant, Entrepreneur individuel (EI) — Application et
+  formation : Mécano à Bord — L'Anse des Îles, section Cluny, 97115
+  Sainte-Rose, Guadeloupe, France (orthographe Cluny / Clugny à confirmer,
+  B93) — Tél. +590 690 55 80 77 — Directeur de la publication : Pascal
+  Chathuant — SIREN 531 007 128 — SIRET 531 007 128 00071 (intégré le
+  25/12/2026, branche chantier-siret) — Site de vente :
   mecanoabord.systeme.io — Formation : mecanoabord.fr
 - Formation web : la politique de confidentialité affirme « rien n'est envoyé
   à un serveur » → FAUX (verrou licence + formation_events). À corriger en
@@ -419,8 +422,10 @@ Firebase iOS, bundle ID, Podfile, Info.plist, Codemagic, TestFlight, iPhone rée
 ### 🟠 Bloquants avant publication (Play Store ET App Store)
 
 ```
-- SIRET à intégrer (mab_legal_mentions_body.dart ligne 60 + formation-web/
-  index.html ligne ~4774) → nécessite une nouvelle version de l'app.
+- ✅ SIRET intégré le 25/12/2026 (branche chantier-siret, non fusionnée) :
+  mentions légales app + formation web, CGV, politique de confidentialité
+  → nécessite une nouvelle version de l'app.
+- Confirmer l'orthographe de l'adresse Cluny / Clugny (B93).
 - Remplacer le placeholder iPhone du bloc Compatibilité.
 - Revoir « dongle OBD tiers » selon le fournisseur retenu.
 - Réglages → Assistant IA : Copilot et Meta AI sélectionnables mais NON

@@ -9,3 +9,9 @@ docs-projet/archives/*.patch
 
 # Cache Python des scripts docs-projet/juridique/outils/
 __pycache__/
+
+# Archive locale du kit Claude Code (sur le PC uniquement)
+/kit-claude-code.zip
+
+# Réglages locaux de Claude Code (personnels, jamais dans Git)
+.claude/settings.local.json

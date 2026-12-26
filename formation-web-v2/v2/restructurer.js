@@ -234,6 +234,7 @@
     var n = mots(u.textContent || '');
     if (u.querySelectorAll) n += 35 * [].filter.call(u.tagName === 'IMG' ? [u] : u.querySelectorAll('img'), function (i) { return !i.closest('.v2-rappel'); }).length;
     else if (u.tagName === 'IMG') n += 35;
+    if (u.querySelectorAll) n += 20 * (u.tagName === 'TR' ? 1 : u.querySelectorAll('tbody tr').length);   // une ligne de tableau = une carte sur téléphone
     return n;
   }
   function estTitre(u) { return u instanceof HTMLElement && (/^H[2-4]$/.test(u.tagName) || u.classList.contains('zone-section-titre')); }

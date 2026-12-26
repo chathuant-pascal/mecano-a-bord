@@ -1,7 +1,7 @@
 # Formation V2 — points à valider par Pascal
 
 Branche `formation-v2` (dépôt principal), dossier `formation-web-v2/`.
-Mis à jour le 26/12/2026 — **Étape 1 : 4 pages modèles** (4.2a, 4.3, 4.4, dictionnaire) **+ accueil du Module 4**.
+Mis à jour le 26/12/2026 — **Étape 1 : 4 pages modèles** (4.2a, 4.3, 4.4, dictionnaire) **+ accueil du Module 4** ; **étape 2 : tous les modules, bonus et fiches**.
 
 Rien de ce qui est listé ici n'a été tranché à ta place : chaque point attend ton avis.
 Légende : 🆕 texte ajouté · ✏️ texte réécrit · ⚠️ contradiction ou doute · 📷 photo provisoire · ⚙️ technique.
@@ -74,6 +74,35 @@ Légende : 🆕 texte ajouté · ✏️ texte réécrit · ⚠️ contradiction 
 - ⚠️ **Liens vers d'autres sites** — ils ne peuvent pas s'afficher dans la page (ces sites l'interdisent, et l'application ouvre les liens extérieurs dans le navigateur, règle de sécurité) : mecanoabord.fr (achat, 3 liens), mentions légales sur GitHub Pages, service-public.fr (2), histovec, ANTS, et les liens du Bonus #9. Ils s'ouvrent encore dans un nouvel onglet. À décider : les garder ainsi, ou les ouvrir à la place de la formation.
 - ⚠️ Dans une vidéo YouTube, le logo « YouTube » ouvre le site YouTube : impossible à empêcher depuis la formation.
 - ⚠️ **Fiche « Voyants ↔ Capot » (PDF)** : elle écrit « ROUGE = DANGER » et « DANGER IMMÉDIAT » (mot interdit), et range « Frein / ABS » en ORANGE alors que la leçon 4.3 le range en ROUGE. Fiche non modifiée.
+
+## Étape 2 — tous les modules, bonus et fiches (26/12/2026)
+
+### Ce qui a été fait automatiquement (et ce qui ne l'a pas été)
+- ⚙️ Hors pages modèles, la nouvelle présentation est faite par `v2/restructurer.js`, **sans réécrire aucun texte** : rappel du module, famille, découpage en étapes (5 encadrés au plus, environ 2 écrans), tableaux longs coupés par 4 lignes, **1re phrase visible et la suite dans « Comprendre pourquoi »** pour les paragraphes longs, mots du dictionnaire à toucher, 16 px, aucune barre colorée.
+- ⚠️ **« Phrases courtes, une idée à la fois »** : les phrases d'origine n'ont **pas** été réécrites en phrases courtes à l'impératif (seules les pages modèles 4.2a, 4.3, 4.4 l'ont été, à la main). Les réécrire leçon par leçon demande ta validation du style — à décider après ta comparaison.
+- ⚠️ **Noms des étapes** : un mot repris du premier sous-titre (ou seulement le numéro). Les menus de 3.1 (17 parties) et 3.2 (11 parties) reprennent les titres de section ; « Pour commencer » et « (suite) » sont ajoutés par moi.
+- ⚠️ **Mots du dictionnaire** : reliés automatiquement (1re apparition dans chaque leçon, 10 au plus). Un mot peut être relié à un sens voisin : à vérifier en comparant.
+
+### Passage au « tu » (83 phrases, liste complète dans le rapport de l'étape 2)
+- ✏️ Leçons 3.1, 3.2, 4.2b, 4.2c, 4.2d, 4.2e et 2 phrases du Bonus #4.
+- ⚠️ Gardés au « vous » : les **questions à poser au garagiste** (Module 6, fiche « 10 questions »), les **phrases du garagiste** du dictionnaire, les **textes juridiques** (mentions légales et confidentialité).
+
+### Réponses des quiz
+- ⚠️ Module 1, question « Que signifie le sigle VIN ? » : la réponse « Vehicle Identification Number » **n'apparaît dans aucune leçon** (seul « VIN » est écrit).
+- ⚠️ Module 6, question 5 : la réponse « Des vérifications sur des pièces non visibles sans démontage » n'a pas été retrouvée mot pour mot (la leçon 6.3 parle de « contrôles invisibles »).
+- Toutes les autres réponses (36) ont été repérées et restent visibles.
+
+### Étapes plus longues que prévu (375 px)
+- Ma Fiche Personnelle Véhicule : 2,7 et 2,2 écrans (champs à remplir, 6 encadrés à l'étape 2).
+- 3.2, parties 8 et 11 : 2,7 et 2,5 écrans ; 4.2d étape 2 : 2,3 ; 4.6 étape 1 : 2,3 ; Bonus #5 étape 4 : 2,4.
+- 4.2g : une seule page de 2,5 écrans, **volontairement** (grande consigne de sécurité gardée en un bloc).
+- 5.1 (liste des 10 erreurs) : une page de 2,1 écrans.
+
+### Trouvé en chemin
+- ⚠️ Dans la version actuelle, une balise fermée trop tôt fait sortir les leçons 2.3 à 2.7 du cadre du Module 2 (sans effet visible, corrigé seulement dans la présentation V2).
+- ⚠️ Fiches PDF : mots interdits dans le texte d'origine (non modifiés) — « danger » : fiche-voyants-capot (5), fiche-10-erreurs (2), fiche-15-gestes (2), checklist-entretien-mensuel (1).
+- ⚙️ Fiches PDF de la V2 : copies dans `formation-web-v2/fiches/` (texte identique) ; à l'écran 16 px et sans barre colorée, impression inchangée.
+- ⚙️ Fiches bonus #1 à #9 : le rappel réduit utilise l'image de la page Bonus (pas d'image propre dans la version actuelle).
 
 ## Les 4 familles — proposition de classement (à valider)
 

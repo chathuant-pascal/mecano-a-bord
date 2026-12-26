@@ -27,7 +27,7 @@
     n = Math.max(1, Math.min(total, n));
     etapes.forEach(function (e, k) { e.hidden = (k + 1 !== n); });
     var c = groupe.querySelector('.v2-compteur');
-    if (c) c.textContent = 'Étape ' + n + ' sur ' + total;
+    if (c) c.textContent = groupe.classList.contains('v2-etapes-menu') ? (n === 1 ? 'Menu de la leçon — ' + (total - 1) + ' parties' : 'Partie ' + (n - 1) + ' sur ' + (total - 1)) : 'Étape ' + n + ' sur ' + total;
     groupe.querySelectorAll('.v2-pastilles [data-v2-aller]').forEach(function (b) {
       if (+b.getAttribute('data-v2-aller') === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });

@@ -235,3 +235,7 @@ html.v2-sans-defilement, html.v2-sans-defilement body { overflow: hidden; }
 .v2-rappel { margin-bottom: 8px; }
 .quiz-module-bloc { border-top: 1px solid var(--bordures); }
 @media (max-width: 480px) { .quiz-module-bloc { padding: 20px 16px; } }
+
+/* Leçons découpées en petites pages avec un menu (3.1, 3.2) : pas de pastilles, un compteur « Partie X sur N » */
+.v2-etapes-menu .v2-pastilles { display: none; }
+.v2-retour-menu { margin: 0 0 10px; }

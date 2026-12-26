@@ -229,6 +229,14 @@
     return '';
   }
 
+  // Longueur d'un élément : ses mots + 35 par photo (une photo prend la place d'un paragraphe)
+  function poidsMots(u) {
+    var n = mots(u.textContent || '');
+    if (u.querySelectorAll) n += 35 * [].filter.call(u.tagName === 'IMG' ? [u] : u.querySelectorAll('img'), function (i) { return !i.closest('.v2-rappel'); }).length;
+    else if (u.tagName === 'IMG') n += 35;
+    return n;
+  }
+  function estTitre(u) { return u instanceof HTMLElement && (/^H[2-4]$/.test(u.tagName) || u.classList.contains('zone-section-titre')); }
   function decouper(lecon, corps, menu) {
     // Unités = éléments de premier niveau ; les grilles de cartes et les tableaux longs sont répartis.
     var unites = [];
@@ -260,12 +268,13 @@
     var etapes = [], cur = [], m = 0, b = 0;
     function fermer() { if (cur.length) etapes.push(cur); cur = []; m = 0; b = 0; }
     unites.forEach(function (u, i) {
-      var um = mots(u.textContent), ub = compterBoites(u), titre = /^H[2-4]$/.test(u.tagName);
-      if (cur.length && (titre && (m >= 90 || menu)) ) fermer();
+      var um = poidsMots(u), ub = compterBoites(u), titre = estTitre(u);
+      var grandTitre = u instanceof HTMLElement && u.classList.contains('zone-section-titre');
+      if (cur.length && titre && (m >= 90 || (menu && grandTitre))) fermer();
       else if (cur.length && !titre && ((m + um > BUDGET_MOTS && m >= 60) || (b + ub > BUDGET_BOITES))) {
         // un titre resté seul en fin d'étape part avec la suite
         var dernier = cur[cur.length - 1];
-        if (/^H[3-4]$/.test(dernier.tagName)) { cur.pop(); fermer(); cur.push(dernier); m = mots(dernier.textContent); }
+        if (estTitre(dernier)) { cur.pop(); fermer(); cur.push(dernier); m = mots(dernier.textContent); }
         else fermer();
       }
       cur.push(u); m += um; b += ub;
@@ -273,7 +282,7 @@
     fermer();
     // fusionne les petites étapes voisines tant que le budget est respecté
     if (!menu) {
-      var poids = function (e) { return { m: e.reduce(function (s, u) { return s + mots(u.textContent); }, 0), b: e.reduce(function (s, u) { return s + compterBoites(u); }, 0) }; };
+      var poids = function (e) { return { m: e.reduce(function (s, u) { return s + poidsMots(u); }, 0), b: e.reduce(function (s, u) { return s + compterBoites(u); }, 0) }; };
       var change = true;
       while (change && etapes.length > 1) {
         change = false;
@@ -314,14 +323,18 @@
         if (k) s.appendChild(suite(k + 1, etapes.length + 1, k < etapes.length ? titresComplets(etapes)[k] : ''));
       });
       g.querySelectorAll('.v2-pastilles button').forEach(function (bt, k) { if (k) bt.querySelector('.v2-pastille-num').textContent = k; });
+      g.querySelector('.v2-compteur').textContent = 'Menu de la leçon — ' + etapes.length + ' parties';
     }
     return g;
   }
   function titresComplets(etapes) {
+    var precedent = '';
     return etapes.map(function (u, k) {
       var h = null;
-      for (var i = 0; i < u.length && !h; i++) h = /^H[3-4]$/.test(u[i].tagName) ? u[i] : (u[i].querySelector && u[i].querySelector('h3, h4'));
-      return h ? h.textContent.trim() : 'Partie ' + (k + 1);
+      for (var i = 0; i < u.length && !h; i++) h = u[i].classList && u[i].classList.contains('zone-section-titre') ? u[i] : null;
+      for (var j = 0; j < u.length && !h; j++) h = estTitre(u[j]) ? u[j] : (u[j].querySelector && u[j].querySelector('.zone-section-titre, h3, h4'));
+      if (h) { precedent = h.textContent.trim(); return precedent; }
+      return precedent ? precedent.replace(/\s*\(suite\)$/, '') + ' (suite)' : (k === 0 ? 'Pour commencer' : 'Partie ' + (k + 1));
     });
   }
   function menuRetour() {

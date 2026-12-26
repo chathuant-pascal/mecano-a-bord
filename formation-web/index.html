@@ -778,9 +778,13 @@
     }
 
     .progression-barre-fond {
-      height: 6px;
+      height: 8px;
       background-color: var(--bordures);
-      border-radius: 3px;
+      /* Contour visible même à 0 % : on comprend que c'est une barre
+         (contraste ≥ 3:1 sur les fonds sombres, remarques d'Inès) */
+      border: 1px solid #8a8a8a;
+      box-sizing: content-box;
+      border-radius: 5px;
       overflow: hidden;
     }
 
@@ -2283,6 +2287,194 @@
     }
     #mab-gate-mentions:hover { color: var(--rouge-principal); }
     .nowrap { white-space: nowrap; }
+
+    /* ============================================================
+       REMARQUES D'INÈS — lisibilité et repérage (EXEMPLE : Module 4,
+       sommaire et en-tête). À généraliser à toute la formation ensuite.
+    ============================================================ */
+
+    /* Bouton « ☰ Sommaire » : toujours au même endroit, dans l'en-tête fixe.
+       Bordure claire et texte en toutes lettres, pour ne pas le confondre
+       avec les boutons gris « ← Retour au menu du module » du contenu. */
+    .nav-sommaire {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 16px;
+      background: transparent;
+      color: var(--texte-principal);
+      border: 2px solid var(--texte-principal);
+      border-radius: 24px;
+      font-family: var(--police);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-sommaire:hover, .nav-sommaire:focus-visible { background: rgba(255,255,255,0.08); }
+    .nav-sommaire.actif { background: var(--texte-principal); color: var(--fond-principal); }
+    .nav-sommaire-icone { font-size: 18px; line-height: 1; }
+    /* Le bouton remplace l'ancien lien « Sommaire » et, sur téléphone, le menu ☰ :
+       toutes ses pages sont reprises en bas du sommaire (« Toutes les pages »). */
+    #nav-liens-desktop li:first-child { display: none; }
+    .nav-hamburger { display: none !important; }
+
+    /* Consigne de sécurité : un seul repère, identique partout
+       (fond légèrement teinté et cadre fin, sans barre de couleur). */
+    .consigne-securite {
+      background: rgba(240, 165, 0, 0.10) !important;
+      border: 1px solid rgba(240, 165, 0, 0.45) !important;
+      border-radius: 10px !important;
+      color: var(--texte-principal) !important;
+    }
+    .consigne-securite strong { color: #f5b942 !important; }
+
+    /* Toute la formation : plus de barres verticales colorées devant les
+       paragraphes ni devant les titres (titres en gras). Seules les consignes
+       de sécurité gardent un repère (classe consigne-securite). */
+    .lecon-titre::before, .bonus-contenu h3::before { display: none; }
+    .lecon-titre { font-weight: 800; }
+    .section-page .zone-detail-card, .section-page .zone-ok-bloc, .section-page .zone-alert-bloc,
+    .section-page .zone-precision, .section-page .zone-danger-bloc, .section-page .encadre-attent,
+    .section-page .encadre-info, .section-page .encadre-conseil, .section-page .module-citation,
+    .section-page .bloc-probleme, .section-page .bloc-solution, .section-page .phrase-cle,
+    .section-page .hero-slogan, .section-page .sommaire-intro, .section-page .module-carte,
+    .section-page [style*="border-left"] {
+      border-left: 0 !important;
+      border-radius: 10px !important;
+    }
+    .section-page .consigne-securite { border: 1px solid rgba(240, 165, 0, 0.45) !important; }
+    /* Tableaux sur téléphone (remarques d'Inès) : plus de défilement horizontal.
+       Chaque ligne devient une carte ; le nom de la colonne s'affiche au-dessus
+       de chaque valeur (étiquettes posées par etiqueterTableaux()). */
+    @media (max-width: 600px) {
+      .section-page table.tableau-empile,
+      .section-page table.tableau-empile tbody,
+      .section-page table.tableau-empile tr,
+      .section-page table.tableau-empile td,
+      .section-page table.tableau-empile tbody th {
+        display: block;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      .section-page table.tableau-empile thead,
+      .section-page table.tableau-empile tr.ligne-entete {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+      }
+      .section-page table.tableau-empile tr {
+        margin: 0 0 10px;
+        border: 1px solid var(--bordures);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--fond-cartes);
+      }
+      .section-page table.tableau-empile td,
+      .section-page table.tableau-empile tbody th {
+        border: none !important;
+        padding: 8px 12px !important;
+        background: transparent !important;
+        overflow-wrap: anywhere;
+        text-align: left !important;
+      }
+      .section-page table.tableau-empile tr > :first-child {
+        background: #2c2c2c !important;
+        color: var(--texte-principal) !important;
+        font-weight: 700;
+      }
+      .section-page table.tableau-empile td[data-label]::before,
+      .section-page table.tableau-empile tbody th[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--texte-secondaire);
+      }
+    }
+    /* Consignes ajoutées (texte seul, même repère) */
+    .consigne-ajoutee { display: block; padding: 14px 16px; margin: 14px 0; line-height: 1.6; font-size: 15px; }
+
+    /* Sommaire : l'état de chaque module se lit par le texte et l'icône. */
+    .sommaire-etat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--texte-principal);
+    }
+    .sommaire-etat-icone { font-size: 15px; }
+    .sommaire-item.etat-presque { border-color: var(--bordures); }
+    .sommaire-item.etat-actuel {
+      border: 2px solid var(--texte-principal) !important;
+      background: #2c2c2c !important;
+    }
+    .sommaire-ici {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 2px 10px;
+      border-radius: 12px;
+      background: var(--texte-principal);
+      color: var(--fond-principal);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .sommaire-reprendre {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      margin-top: 10px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 24px;
+      background: var(--rouge-principal);
+      color: #fff;
+      font-family: var(--police);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    /* « Presque ! » : jamais de rouge (pas d'effet d'échec) */
+    .sommaire-reprendre.neutre { background: transparent; color: var(--texte-principal); border: 2px solid var(--texte-principal); }
+    .sommaire-ici { align-self: flex-start; }
+    /* Verrouillé : la phrase « Termine le quiz… » doit rester lisible */
+    .sommaire-item.etat-verrouille { opacity: 0.75; }
+    .sommaire-item.etat-verrouille .sommaire-item-sub { color: var(--texte-secondaire); font-size: 13px; }
+    /* Écran « module pas encore ouvert » */
+    .verrou-module-carte {
+      max-width: 520px;
+      margin: 24px auto;
+      padding: 28px 22px;
+      background: var(--fond-cartes);
+      border: 1px solid var(--bordures);
+      border-radius: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .verrou-module-icone { font-size: 40px; }
+    .verrou-module-carte h1 { font-size: 21px; line-height: 1.3; color: var(--texte-principal); margin: 0; }
+    .verrou-module-carte p { color: var(--texte-secondaire); font-size: 15px; line-height: 1.6; margin: 0; }
+    .verrou-module-carte .verrou-module-consigne { color: var(--texte-principal); font-weight: 700; }
+    .verrou-module-carte .sommaire-reprendre { width: 100%; max-width: 360px; }
+    .sommaire-pause { display: block; margin-top: 6px; font-size: 13px; color: var(--texte-secondaire); }
+    .sommaire-toutes-pages { margin: 28px 0 8px; padding-top: 16px; border-top: 1px solid var(--bordures); }
+    .sommaire-toutes-pages p { font-size: 13px; color: var(--texte-discret); margin: 0 0 6px; }
+    .sommaire-toutes-pages a {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      color: var(--texte-secondaire);
+      font-size: 14px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -2336,7 +2528,12 @@
       <li><a href="#bonus"     onclick="afficherSection('bonus')"     data-section="bonus">Bonus</a></li>
     </ul>
 
-    <!-- Bouton hamburger (mobile) -->
+    <!-- Bouton « ☰ Sommaire » : toujours visible, au même endroit (remarques d'Inès) -->
+    <button type="button" class="nav-sommaire" id="btn-sommaire" data-section="sommaire" onclick="afficherSection('sommaire')" aria-label="Ouvrir le sommaire de la formation">
+      <span class="nav-sommaire-icone" aria-hidden="true">☰</span> Sommaire
+    </button>
+
+    <!-- Ancien bouton hamburger (mobile) : remplacé par « ☰ Sommaire », masqué -->
     <button class="nav-hamburger" id="btn-hamburger" onclick="toggleMenu()" aria-label="Menu">
       <span></span>
       <span></span>
@@ -2374,6 +2571,13 @@
   <!-- ============================================================
        SECTION 1 — Page d'accueil + Simulateur de Stress Auto
   ============================================================ -->
+  <!-- Module encore fermé (remarques d'Inès) : rempli par afficherModuleVerrouille() -->
+  <section id="module-verrouille" class="section-page">
+    <div class="module-wrapper">
+      <div id="module-verrouille-contenu"></div>
+    </div>
+  </section>
+
   <section id="accueil" class="section-page active">
 
     <!-- ── BLOC HERO ─────────────────────────────────────────── -->
@@ -2440,7 +2644,6 @@
 
       <!-- Carte question (mise à jour dynamiquement par JS) -->
       <div class="question-carte" id="question-carte">
-        <p class="question-numero" id="question-numero">Question 1 / 14</p>
         <p class="question-texte" id="question-texte">Chargement…</p>
         <div class="options-liste" id="options-liste"></div>
       </div>
@@ -2755,7 +2958,6 @@
 
         <!-- Carte question -->
         <div class="question-carte" id="qm0-carte">
-          <p class="question-numero" id="qm0-num">Question 1 / 5</p>
           <p class="question-texte"  id="qm0-texte">Chargement…</p>
           <div class="options-liste"  id="qm0-options"></div>
         </div>
@@ -3211,7 +3413,6 @@
           <div class="progression-barre-fond"><div class="progression-barre-remplie" id="qe1-barre" style="width:0%"></div></div>
         </div>
         <div class="question-carte" id="qe1-carte">
-          <p class="question-numero" id="qe1-num">Question 1 / 5</p>
           <p class="question-texte"  id="qe1-texte">Chargement…</p>
           <div class="options-liste"  id="qe1-options"></div>
         </div>
@@ -3572,7 +3773,6 @@
           <div class="progression-barre-fond"><div class="progression-barre-remplie" id="qe2-barre" style="width:0%"></div></div>
         </div>
         <div class="question-carte" id="qe2-carte">
-          <p class="question-numero" id="qe2-num">Question 1 / 5</p>
           <p class="question-texte"  id="qe2-texte">Chargement…</p>
           <div class="options-liste"  id="qe2-options"></div>
         </div>
@@ -3690,7 +3890,7 @@
           <tr><td>Y</td><td>300 km/h</td><td>Supercars et sportives extrêmes</td></tr>
         </tbody>
       </table>
-      <div class="zone-alert-bloc" style="margin-bottom:24px"><strong>⚠️ Règle absolue :</strong> Ne jamais monter des pneus avec un indice de vitesse inférieur à celui préconisé par le constructeur. C'est une question de sécurité et d'assurance.</div>
+      <div class="zone-alert-bloc consigne-securite" style="margin-bottom:24px"><strong>⚠️ Règle absolue :</strong> Ne jamais monter des pneus avec un indice de vitesse inférieur à celui préconisé par le constructeur. C'est une question de sécurité et d'assurance.</div>
 
       <div class="zone-section-titre">Les témoins d'usure — Savoir quand changer ses pneus</div>
 
@@ -3919,7 +4119,7 @@
       <!-- ── Bloc 2 : Sécurité ── -->
       <div class="zone-section-titre">⚠️ PRIORITÉ ABSOLUE : Se mettre en sécurité</div>
 
-      <div class="zone-detail-card" style="border-left-color:#CC0000">
+      <div class="zone-detail-card consigne-securite" style="border-left-color:#CC0000">
         <h3 style="color:#CC0000">Avant de toucher à quoi que ce soit :</h3>
         <ul class="zone-detail-etapes">
           <li><span class="zone-detail-num" style="background:#CC0000">1</span>Allumez immédiatement vos <strong style="color:#fff">feux de détresse</strong></li>
@@ -3932,7 +4132,7 @@
         </ul>
       </div>
 
-      <div class="zone-danger-bloc" style="margin-bottom:16px">
+      <div class="zone-danger-bloc consigne-securite" style="margin-bottom:16px">
         <strong>⛔ NE CHANGEZ JAMAIS</strong> une roue sur le côté gauche du véhicule côté circulation, ni sur autoroute ou voie rapide. Dans ce cas : restez dans le véhicule, ceinture attachée, et appelez le 15, 17 ou 18 selon votre situation.
       </div>
 
@@ -3976,6 +4176,10 @@
         </ul>
         <div class="zone-alert-bloc" style="margin-top:10px"><strong>⚠️ Positionner le cric ailleurs</strong> peut déformer le bas de caisse.</div>
       </div>
+
+      <!-- Consignes ajoutées (remarques d'Inès, textes validés par Pascal) -->
+      <div class="consigne-securite consigne-ajoutee">Ne passez jamais sous une voiture tenue seulement par le cric, même quelques secondes : il peut céder, ou glisser s'il est mal placé. Avant de vous glisser dessous, une chandelle solide, posée sous un point d'appui de la voiture, est obligatoire. Jamais de parpaing ni de brique.</div>
+      <div class="consigne-securite consigne-ajoutee">Pendant que vous changez votre roue, posez la roue de secours à plat sous la voiture, près du cric, puis la roue crevée dès que vous l'avez retirée. Si le cric lâche, elle limite la chute. Cela ne remplace pas une chandelle : ne passez jamais dessous.</div>
 
       <div class="zone-detail-card">
         <h3 style="color:#fff">🔧 Étape 5 — Lever le véhicule avec le cric</h3>
@@ -4043,6 +4247,8 @@
         </ul>
       </div>
 
+      <div class="consigne-securite consigne-ajoutee">Vous venez de changer votre roue ? Dès votre prochain arrêt, vérifiez à nouveau le serrage, voiture posée au sol. Faites-le tout de suite, vous risquez d'oublier plus tard.</div>
+
       <!-- ── Bloc 4 : Récapitulatif ── -->
       <div class="zone-section-titre">Après le changement : ce qu'il faut savoir</div>
 
@@ -4079,7 +4285,6 @@
           <div class="progression-barre-fond"><div class="progression-barre-remplie" id="qe3-barre" style="width:0%"></div></div>
         </div>
         <div class="question-carte" id="qe3-carte">
-          <p class="question-numero" id="qe3-num">Question 1 / 5</p>
           <p class="question-texte"  id="qe3-texte">Chargement…</p>
           <div class="options-liste"  id="qe3-options"></div>
         </div>
@@ -4171,7 +4376,6 @@
           <div class="progression-barre-fond"><div class="progression-barre-remplie" id="qe4-barre" style="width:0%"></div></div>
         </div>
         <div class="question-carte" id="qe4-carte">
-          <p class="question-numero" id="qe4-num">Question 1 / 5</p>
           <p class="question-texte"  id="qe4-texte">Chargement…</p>
           <div class="options-liste"  id="qe4-options"></div>
         </div>
@@ -4434,7 +4638,6 @@
           <div class="progression-barre-fond"><div class="progression-barre-remplie" id="qe5-barre" style="width:0%"></div></div>
         </div>
         <div class="question-carte" id="qe5-carte">
-          <p class="question-numero" id="qe5-num">Question 1 / 5</p>
           <p class="question-texte"  id="qe5-texte">Chargement…</p>
           <div class="options-liste"  id="qe5-options"></div>
         </div>
@@ -4525,7 +4728,6 @@
           <div class="progression-barre-fond"><div class="progression-barre-remplie" id="qe6-barre" style="width:0%"></div></div>
         </div>
         <div class="question-carte" id="qe6-carte">
-          <p class="question-numero" id="qe6-num">Question 1 / 5</p>
           <p class="question-texte"  id="qe6-texte">Chargement…</p>
           <div class="options-liste"  id="qe6-options"></div>
         </div>
@@ -4586,7 +4788,6 @@
           <div class="progression-barre-fond"><div class="progression-barre-remplie" id="qm7-barre" style="width:0%"></div></div>
         </div>
         <div class="question-carte" id="qm7-carte">
-          <p class="question-numero" id="qm7-num">Question 1 / 5</p>
           <p class="question-texte"  id="qm7-texte">Chargement…</p>
           <div class="options-liste"  id="qm7-options"></div>
         </div>
@@ -4861,6 +5062,13 @@
     // Fonction principale : afficher une section, masquer les autres
     // ----------------------------------------------------------------
     function afficherSection(idSection) {
+      // Module encore fermé : écran rassurant, rien n'est enregistré
+      // (ni module_started, ni dernière page visitée).
+      if (sectionVerrouillee(idSection)) {
+        afficherModuleVerrouille(idSection);
+        return false;
+      }
+
       // Masquer toutes les sections
       const toutesLesSections = document.querySelectorAll('.section-page');
       toutesLesSections.forEach(function(section) {
@@ -5112,7 +5320,7 @@
 
       <div class="zone-ok-bloc"><strong>✅ C'est bon si…</strong> le niveau est entre MIN et MAX sur la jauge, huile propre de couleur dorée.</div>
       <div class="zone-alert-bloc" style="margin:6px 0"><strong>⚠️ Attention si…</strong> le niveau est sous le MIN, huile noire et épaisse, odeur de brûlé. → Rajouter de l'huile ou consulter un professionnel.</div>
-      <div class="zone-danger-bloc"><strong>🚨 NE JAMAIS</strong> mettre de l'huile moteur dans un autre réservoir.</div>
+      <div class="zone-danger-bloc consigne-securite"><strong>🚨 NE JAMAIS</strong> mettre de l'huile moteur dans un autre réservoir.</div>
       <div class="zone-danger-bloc"><strong>🚨 NE JAMAIS</strong> mélanger deux huiles de références différentes sans consulter un professionnel.</div>
 
       <div class="encadre-attent">
@@ -5127,7 +5335,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -5251,10 +5459,10 @@
 
       <div class="zone-ok-bloc"><strong>✅ C'est bon si…</strong> le niveau est stable et dans les repères — liquide clair ou légèrement rosé.</div>
       <div class="zone-alert-bloc" style="margin:6px 0"><strong>⚠️ Attention si…</strong> niveau qui baisse régulièrement (fuite probable), bruit de pompe au braquage, volant lourd. → Garage.</div>
-      <div class="zone-danger-bloc"><strong>🚨 JAMAIS</strong> confondre avec le liquide de frein — tous deux transparents mais totalement incompatibles.</div>
+      <div class="zone-danger-bloc consigne-securite"><strong>🚨 JAMAIS</strong> confondre avec le liquide de frein — tous deux transparents mais totalement incompatibles.</div>
       <div class="zone-danger-bloc"><strong>🚨 Sur les voitures récentes avec direction électrique :</strong> ce réservoir n'existe pas — ne pas chercher à en ajouter.</div>
 
-      <div class="encadre-attent">
+      <div class="encadre-attent consigne-securite">
         <strong>⚠️ Ne jamais confondre avec le liquide de frein</strong><br>
         Les deux liquides sont transparents ou légèrement teintés. Mettre du liquide de direction dans le circuit de frein (ou l'inverse) détruirait les joints. Toujours repérer le bon bouchon avant de verser quoi que ce soit.
       </div>
@@ -5267,7 +5475,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -5358,12 +5566,12 @@
         <p class="image-caption">4 marques différentes, toutes en DOT 4 (sauf le Motul en DOT 5.1) — ce qui compte, c'est la norme DOT exacte indiquée dans ton carnet constructeur, pas le nom sur l'étiquette.</p>
       </div>
 
-      <div class="encadre-attent">
+      <div class="encadre-attent consigne-securite">
         <strong>⚠️ Ne jamais mélanger les indices DOT</strong><br>
         Le DOT 3 et le DOT 4 sont compatibles entre eux. En revanche, le DOT 5 (à base de silicone) est <strong>totalement incompatible</strong> avec les autres — il détruirait vos joints de frein. En cas de doute, consultez le carnet constructeur ou un professionnel.
       </div>
 
-      <div class="zone-detail-card" style="border-left-color:#CC0000">
+      <div class="zone-detail-card consigne-securite" style="border-left-color:#CC0000">
         <h3 style="color:#CC0000">Quand aller au garage sans attendre ?</h3>
         <ul class="zone-detail-etapes">
           <li><span class="zone-detail-num" style="background:#CC0000">1</span><strong style="color:#fff">Niveau sous le MIN</strong> — peut indiquer une fuite ou des plaquettes épuisées, pas juste une consommation normale</li>
@@ -5375,11 +5583,11 @@
 
       <div class="zone-ok-bloc"><strong>✅ C'est bon si…</strong> niveau entre MIN et MAX, liquide clair ou légèrement jaune pâle.</div>
       <div class="zone-alert-bloc" style="margin:6px 0"><strong>⚠️ Attention si…</strong> niveau bas (signe d'usure des plaquettes ou fuite), liquide foncé/marron. → Garage immédiatement.</div>
-      <div class="zone-danger-bloc"><strong>🚨 JAMAIS</strong> ajouter soi-même si le niveau est très bas sans comprendre pourquoi — un niveau bas indique souvent une fuite ou des plaquettes épuisées.</div>
-      <div class="zone-danger-bloc"><strong>🚨 JAMAIS</strong> confondre avec le liquide de direction assistée — tous deux transparents mais totalement incompatibles.</div>
-      <div class="zone-danger-bloc"><strong>🚨 JAMAIS</strong> mettre du DOT 5 à la place du DOT 4 sans vérification — ces deux liquides sont incompatibles.</div>
+      <div class="zone-danger-bloc consigne-securite"><strong>🚨 JAMAIS</strong> ajouter soi-même si le niveau est très bas sans comprendre pourquoi — un niveau bas indique souvent une fuite ou des plaquettes épuisées.</div>
+      <div class="zone-danger-bloc consigne-securite"><strong>🚨 JAMAIS</strong> confondre avec le liquide de direction assistée — tous deux transparents mais totalement incompatibles.</div>
+      <div class="zone-danger-bloc consigne-securite"><strong>🚨 JAMAIS</strong> mettre du DOT 5 à la place du DOT 4 sans vérification — ces deux liquides sont incompatibles.</div>
 
-      <div class="encadre-attent">
+      <div class="encadre-attent consigne-securite">
         <strong>⚠️ Le liquide de frein se change tous les 2 ans — même si le niveau est bon</strong><br>
         Ce liquide est hygroscopique : il absorbe l'humidité de l'air progressivement. Avec le temps, son point d'ébullition baisse. Lors d'un freinage intense (descente longue, freinages répétés), un liquide dégradé peut bouillir dans le circuit — le frein ne répond plus. C'est l'un des rares entretiens qui ne se voit pas mais qui compte vraiment.
       </div>
@@ -5393,7 +5601,7 @@
 
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -5401,7 +5609,7 @@
       <h2 id="sec-4-2d" class="lecon-titre">🌡️ 4.2d — Liquide de refroidissement</h2>
 
       <div class="module-section-visual" style="border-left:3px solid #f0a500">
-        <div class="module-section-head" style="border-left:4px solid #f0a500; background:linear-gradient(90deg, rgba(240,165,0,.16), transparent);">
+        <div class="module-section-head consigne-securite" style="border-left:4px solid #f0a500; background:linear-gradient(90deg, rgba(240,165,0,.16), transparent);">
           <span class="module-section-badge" style="background:rgba(240,165,0,.16); color:#f0a500">🌡️</span>
           <div>
             <div class="module-section-title">À retenir : jamais ouvrir le bouchon à chaud</div>
@@ -5446,7 +5654,7 @@
         <li><span class="zone-detail-num">5</span>Rebouchez, redémarrez le moteur 2 minutes, laissez refroidir, revérifiez le niveau</li>
       </ul>
 
-      <div class="encadre-attent">
+      <div class="encadre-attent consigne-securite">
         <strong>⚠️ Ne jamais ouvrir le bouchon moteur chaud</strong><br>
         Le circuit de refroidissement fonctionne sous pression (1,2 à 1,5 bar). Ouvrir un bouchon à chaud libère cette pression instantanément — le liquide en ébullition jaillit sous forme de vapeur et de projection à plus de 100 °C. C'est l'une des causes les plus fréquentes de brûlures graves en mécanique amateur. La règle est absolue : 30 minutes de refroidissement minimum.
       </div>
@@ -5474,7 +5682,7 @@
       </div>
       <p class="phrase-cle">⚠️ <em>Une surchauffe moteur peut t'immobiliser sur l'autoroute — vérifier ton liquide de refroidissement prend 2 minutes.</em></p>
 
-      <div class="zone-detail-card" style="border-left-color:#CC0000">
+      <div class="zone-detail-card consigne-securite" style="border-left-color:#CC0000">
         <h3 style="color:#CC0000">Le moteur surchauffe — 5 gestes d'urgence</h3>
         <ul class="zone-detail-etapes">
           <li><span class="zone-detail-num" style="background:#CC0000">1</span><strong style="color:#fff">Allumez les warnings et cherchez un endroit sûr pour vous arrêter</strong> — ne forcez pas, chaque km supplémentaire aggrave la situation</li>
@@ -5487,7 +5695,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -5572,7 +5780,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -5580,7 +5788,7 @@
       <h2 id="sec-4-2f" class="lecon-titre">🔋 4.2f — Batterie et eau distillée</h2>
 
       <div class="module-section-visual" style="border-left:3px solid #f0a500">
-        <div class="module-section-head" style="border-left:4px solid #f0a500; background:linear-gradient(90deg, rgba(240,165,0,.16), transparent);">
+        <div class="module-section-head consigne-securite" style="border-left:4px solid #f0a500; background:linear-gradient(90deg, rgba(240,165,0,.16), transparent);">
           <span class="module-section-badge" style="background:rgba(240,165,0,.16); color:#f0a500">🔋</span>
           <div>
             <div class="module-section-title">À retenir : contrôler la batterie sans risque</div>
@@ -5635,6 +5843,8 @@
         </ul>
         <div class="zone-ok-bloc"><strong>✅ C'est bon si…</strong> les bornes sont propres, sans poudre blanche, câbles bien fixés.</div>
         <div class="zone-alert-bloc"><strong>⚠️ Attention si…</strong> la batterie est bombée ou gonflée, les bornes très oxydées, ou le démarrage est lent et hésitant. → Faire tester la batterie chez un professionnel.</div>
+      <div class="consigne-securite consigne-ajoutee">Une petite étincelle quand tu branches la batterie, c'est normal, pas d'inquiétude. Garde simplement ton visage en retrait et ne fume pas à côté.</div>
+      <div class="consigne-securite consigne-ajoutee">Une batterie contient de l'acide. Porte des gants et des lunettes. En cas de contact avec la peau ou les yeux, rince tout de suite et longtemps à l'eau claire. Pour les yeux, appelle aussi les secours.</div>
       </div>
 
       <div class="formation-video-block">
@@ -5675,7 +5885,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -5726,7 +5936,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -5931,7 +6141,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -5979,7 +6189,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6014,7 +6224,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6065,7 +6275,7 @@
       </table>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6087,7 +6297,7 @@
            loading="lazy">
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuSousCapot()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6209,7 +6419,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6292,7 +6502,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6351,7 +6561,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6449,7 +6659,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6551,7 +6761,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6574,7 +6784,7 @@
       </ul>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6597,7 +6807,7 @@
       </table>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6675,7 +6885,7 @@
       </div>
 
         <div style="text-align:center;margin:28px 0 10px">
-          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu</button>
+          <button type="button" class="btn-souscapot-retour" onclick="afficherMenuGaragiste()" style="background:#2C2C2C;color:#fff;border:1px solid #5A5A5A;border-radius:8px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer">&larr; Retour au menu du module</button>
         </div>
       `; };
 
@@ -6719,13 +6929,26 @@
     // ----------------------------------------------------------------
     // Au chargement de la page : restaurer la dernière section visitée
     // ----------------------------------------------------------------
+    // Bouton « Reprendre » de l'application : #licence=…&reprendre=module3.
+    // Seuls les noms de modules connus sont acceptés ; le verrouillage
+    // s'applique comme pour toute autre ouverture.
+    function moduleDemandeParLApp() {
+      var m = (window.location.hash || '').match(/(?:^#|&)reprendre=([a-z0-9]+)/);
+      return (m && ORDRE_MODULES.indexOf(m[1]) !== -1) ? m[1] : null;
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
       const derniereSectionVisitee = localStorage.getItem('section-active');
-      if (derniereSectionVisitee) {
+      const moduleApp = moduleDemandeParLApp();
+      if (moduleApp) {
+        afficherSection(moduleApp);
+      } else if (derniereSectionVisitee) {
         afficherSection(derniereSectionVisitee);
       } else {
         afficherSection('sommaire');
       }
+      envoyerProgression();
+      profilRestaurerPause();
       afficherQuestion(questionCourante);
     });
 
@@ -6949,19 +7172,17 @@
       var total = questions.length;
 
       // Mettre à jour le numéro
-      document.getElementById('question-numero').textContent =
-        'Question ' + (index + 1) + ' / ' + total;
+      // Numéro en double retiré (remarques d'Inès) : « Question X sur Y » suffit.
+      var numProfil = document.getElementById('question-numero');
+      if (numProfil) numProfil.textContent = 'Question ' + (index + 1) + ' / ' + total;
 
       // Mettre à jour le texte
       document.getElementById('question-texte').textContent = q.texte;
 
-      // Mettre à jour la barre de progression
-      var pourcentage = Math.round(((index + 1) / total) * 100);
+      // Mettre à jour la barre de progression (questions répondues)
       document.getElementById('progression-texte').textContent =
         'Question ' + (index + 1) + ' sur ' + total;
-      document.getElementById('progression-pourcentage').textContent =
-        pourcentage + ' %';
-      document.getElementById('progression-barre').style.width = pourcentage + '%';
+      majBarreQuiz('progression-pourcentage', 'progression-barre', reponsesChoisies);
 
       // Générer les boutons de réponse
       var liste = document.getElementById('options-liste');
@@ -6997,8 +7218,31 @@
     // ----------------------------------------------------------------
     // Enregistrer une réponse
     // ----------------------------------------------------------------
+    // Quiz du profil en pause (remarques d'Inès) : mêmes règles que les quiz
+    // de modules — gardé sur le téléphone, effacé à la fin ou si on recommence.
+    var CLE_PAUSE_PROFIL = 'quiz-en-cours-profil';
+    function profilSauverPause() {
+      try {
+        if (reponsesChoisies.some(function(r) { return r !== null; })) {
+          localStorage.setItem(CLE_PAUSE_PROFIL, JSON.stringify({ qIndex: questionCourante, reponses: reponsesChoisies }));
+        }
+      } catch (e) {}
+    }
+    function profilEffacerPause() { try { localStorage.removeItem(CLE_PAUSE_PROFIL); } catch (e) {} }
+    function profilRestaurerPause() {
+      try {
+        var pz = JSON.parse(localStorage.getItem(CLE_PAUSE_PROFIL) || 'null');
+        if (!pz || !Array.isArray(pz.reponses) || pz.reponses.length !== questions.length) return;
+        if (typeof pz.qIndex !== 'number' || pz.qIndex < 0 || pz.qIndex >= questions.length) return;
+        reponsesChoisies = pz.reponses;
+        questionCourante = pz.qIndex;
+      } catch (e) { /* mémoire abîmée : on repart de la question 1 */ }
+    }
+
     function choisirReponse(questionIndex, optionIndex) {
       reponsesChoisies[questionIndex] = optionIndex;
+      profilSauverPause();
+      majBarreQuiz('progression-pourcentage', 'progression-barre', reponsesChoisies);
 
       // Mettre à jour l'affichage des boutons
       var boutons = document.querySelectorAll('.option-btn');
@@ -7016,6 +7260,7 @@
     function questionSuivante() {
       if (questionCourante < questions.length - 1) {
         questionCourante++;
+        profilSauverPause();
         afficherQuestion(questionCourante);
         document.getElementById('ancre-simulateur').scrollIntoView({ behavior: 'smooth' });
       } else {
@@ -7024,6 +7269,7 @@
         var idProfil = determinerProfil(comptes.A, comptes.B, comptes.C, comptes.D);
         localStorage.setItem('quiz-profil', idProfil);
         localStorage.setItem('quiz-comptes', JSON.stringify(comptes));
+        profilEffacerPause();
         afficherResultat(idProfil, comptes);
         afficherSection('quiz-resultat');
       }
@@ -7035,6 +7281,7 @@
     function questionPrecedente() {
       if (questionCourante > 0) {
         questionCourante--;
+        profilSauverPause();
         afficherQuestion(questionCourante);
         document.getElementById('ancre-simulateur').scrollIntoView({ behavior: 'smooth' });
       }
@@ -7332,6 +7579,49 @@
     // États des quiz modules (un par module)
     var qmEtats = {};
 
+    // Quiz en pause (remarques d'Inès) : les réponses d'un quiz commencé sont
+    // gardées sur le téléphone (localStorage), pour ne rien perdre si l'élève
+    // va au sommaire ou ferme la page. Effacées dès que le quiz est terminé ou
+    // recommencé. Tous les quiz de modules sont concernés.
+    var PREFIXE_QUIZ_PAUSE = 'quiz-en-cours-';
+
+    function qmLirePause(id) {
+      if (!quizzesModules[id]) return null;
+      try {
+        var brut = localStorage.getItem(PREFIXE_QUIZ_PAUSE + id);
+        if (!brut) return null;
+        var p = JSON.parse(brut);
+        var tot = quizzesModules[id].questions.length;
+        if (!p || !Array.isArray(p.reponses) || p.reponses.length !== tot) return null;
+        if (typeof p.qIndex !== 'number' || p.qIndex < 0 || p.qIndex >= tot) return null;
+        return p;
+      } catch (e) { return null; }
+    }
+
+    function qmSauverPause(id) {
+      if (!quizzesModules[id]) return;
+      var et = qmEtats[id];
+      if (!et) return;
+      try {
+        var commence = et.reponses.some(function(r) { return r !== null; });
+        if (commence) {
+          localStorage.setItem(PREFIXE_QUIZ_PAUSE + id, JSON.stringify({ qIndex: et.qIndex, reponses: et.reponses }));
+        }
+      } catch (e) { /* mémoire pleine ou interdite : le quiz continue normalement */ }
+    }
+
+    function qmEffacerPause(id) {
+      try { localStorage.removeItem(PREFIXE_QUIZ_PAUSE + id); } catch (e) {}
+    }
+
+    // Vrai si le quiz du module (ex. 'module4') est en pause (commencé, pas fini).
+    function quizEnPausePourModule(idModule) {
+      for (var id in quizzesModules) {
+        if (quizzesModules[id].idModule === idModule) return qmLirePause(id) !== null;
+      }
+      return false;
+    }
+
     function qmInit(id) {
       var qz = quizzesModules[id];
       if (!qz) return;
@@ -7340,7 +7630,12 @@
         reponses: new Array(qz.questions.length).fill(null),
         termine:  false
       };
-      qmAfficherQuestion(id, 0);
+      var pause = qmLirePause(id);
+      if (pause) {
+        qmEtats[id].qIndex   = pause.qIndex;
+        qmEtats[id].reponses = pause.reponses;
+      }
+      qmAfficherQuestion(id, qmEtats[id].qIndex);
       // Cacher le résultat, montrer la carte
       document.getElementById(qz.prefix + '-resultat').classList.remove('visible');
       document.getElementById(qz.prefix + '-carte').style.display = '';
@@ -7354,13 +7649,14 @@
       var et  = qmEtats[id];
       var q   = qz.questions[index];
       var tot = qz.questions.length;
-      var pct = Math.round(((index + 1) / tot) * 100);
       var px  = qz.prefix;
 
       document.getElementById(px + '-label').textContent  = 'Question ' + (index + 1) + ' sur ' + tot;
-      document.getElementById(px + '-pct').textContent    = pct + ' %';
-      document.getElementById(px + '-barre').style.width  = pct + '%';
-      document.getElementById(px + '-num').textContent    = 'Question ' + (index + 1) + ' / ' + tot;
+      majBarreQuiz(px + '-pct', px + '-barre', et.reponses);
+      // Numéro en double dans le cadre (remarques d'Inès) : retiré de tous les
+      // quiz, le libellé « Question X sur Y » au-dessus de la barre suffit.
+      var numEl = document.getElementById(px + '-num');
+      if (numEl) numEl.textContent = 'Question ' + (index + 1) + ' / ' + tot;
       document.getElementById(px + '-texte').textContent  = q.texte;
 
       var listeEl = document.getElementById(px + '-options');
@@ -7387,6 +7683,8 @@
       var qz = quizzesModules[id];
       var et = qmEtats[id];
       et.reponses[qIndex] = optIndex;
+      qmSauverPause(id);
+      majBarreQuiz(qz.prefix + '-pct', qz.prefix + '-barre', et.reponses);
 
       var boutons = document.getElementById(qz.prefix + '-options').querySelectorAll('.option-btn');
       boutons.forEach(function(b, i) {
@@ -7402,6 +7700,7 @@
 
       if (et.qIndex < tot - 1) {
         et.qIndex++;
+        qmSauverPause(id);
         qmAfficherQuestion(id, et.qIndex);
       } else {
         // Fin du quiz → calculer et afficher résultat
@@ -7413,6 +7712,7 @@
       var et = qmEtats[id];
       if (et.qIndex > 0) {
         et.qIndex--;
+        qmSauverPause(id);
         qmAfficherQuestion(id, et.qIndex);
       }
     }
@@ -7430,6 +7730,7 @@
       });
 
       var debloque = (score >= 2);
+      qmEffacerPause(id); // quiz terminé : plus de pause à reprendre
 
       // Progression (barres Tableau de Bord / Sommaire) : le quiz compte
       // comme fait dès qu'il est affiché, peu importe le score — indépendant
@@ -7471,6 +7772,7 @@
     function qmRelancer(id) {
       var qz = quizzesModules[id];
       var px = qz.prefix;
+      qmEffacerPause(id); // quiz recommencé : on repart de zéro
       qmEtats[id] = {
         qIndex:   0,
         reponses: new Array(qz.questions.length).fill(null),
@@ -7563,9 +7865,37 @@
     // ----------------------------------------------------------------
     // Lire / écrire la progression dans localStorage
     // ----------------------------------------------------------------
+    // Barre des quiz (remarques d'Inès) : elle compte les questions RÉPONDUES,
+    // pas la question affichée. Question 1 sans réponse = 0 % ; 100 % seulement
+    // après la dernière réponse. Le texte « Question X sur Y » ne change pas.
+    function pourcentageQuiz(reponses) {
+      if (!Array.isArray(reponses) || reponses.length === 0) return 0;
+      var repondues = reponses.filter(function(r) { return r !== null && r !== undefined; }).length;
+      return Math.round((repondues / reponses.length) * 100);
+    }
+
+    function majBarreQuiz(idPct, idBarre, reponses) {
+      var pct = pourcentageQuiz(reponses);
+      var elPct = document.getElementById(idPct);
+      var elBarre = document.getElementById(idBarre);
+      if (elPct) elPct.textContent = pct + ' %';
+      if (elBarre) elBarre.style.width = pct + '%';
+    }
+
+    // Lecture prudente d'une liste enregistrée (remarques d'Inès) : une mémoire
+    // abîmée ne doit jamais bloquer la formation. On ne réécrit rien : la
+    // donnée d'origine reste telle quelle.
+    function lireListeStockee(data) {
+      if (!data) return [];
+      try {
+        var v = JSON.parse(data);
+        return Array.isArray(v) ? v : [];
+      } catch (e) { return []; }
+    }
+
     function getModulesCompletes() {
       var data = localStorage.getItem('modules-completes');
-      return data ? JSON.parse(data) : [];
+      return lireListeStockee(data);
     }
 
     // Signale un événement à l'appli (pont déjà utilisé pour "formation
@@ -7578,7 +7908,7 @@
 
     function getModulesDemarres() {
       var data = localStorage.getItem('modules-demarres');
-      return data ? JSON.parse(data) : [];
+      return lireListeStockee(data);
     }
 
     function marquerModuleDemarre(idModule) {
@@ -7587,6 +7917,7 @@
         liste.push(idModule);
         localStorage.setItem('modules-demarres', JSON.stringify(liste));
         envoyerEvenementFormation('module_started:' + idModule);
+        envoyerProgression();
       }
     }
 
@@ -7596,6 +7927,7 @@
         liste.push(idModule);
         localStorage.setItem('modules-completes', JSON.stringify(liste));
         envoyerEvenementFormation('module_completed:' + idModule);
+        envoyerProgression();
       }
     }
 
@@ -7605,7 +7937,7 @@
     // remplit dès l'affichage du quiz, peu importe le score.
     function getModulesDebloques() {
       var data = localStorage.getItem('modules-debloques');
-      return data ? JSON.parse(data) : [];
+      return lireListeStockee(data);
     }
 
     function marquerModuleDebloque(idModule) {
@@ -7613,6 +7945,7 @@
       if (liste.indexOf(idModule) === -1) {
         liste.push(idModule);
         localStorage.setItem('modules-debloques', JSON.stringify(liste));
+        envoyerProgression();
       }
     }
 
@@ -7623,7 +7956,9 @@
       var completes = getModulesCompletes();
       var debloques = getModulesDebloques();
       var total     = modulesData.length;
-      var nbFaits   = completes.length;
+      // Quiz réussis (et non plus seulement affichés) : la barre ne contredit
+      // plus la liste des modules. Aucune donnée n'est modifiée.
+      var nbFaits   = modulesData.filter(function(m) { return debloques.indexOf(m.id) !== -1; }).length;
 
       // ── Barre de progression globale ──
       var pct = Math.round((nbFaits / total) * 100);
@@ -7648,21 +7983,16 @@
       listeEl.innerHTML = '';
 
       modulesData.forEach(function(mod) {
-        var estTermine    = completes.indexOf(mod.id) !== -1;
-        var prerequisOK   = mod.prerequis === null || debloques.indexOf(mod.prerequis) !== -1;
-        var statut;
-
-        if (estTermine)      statut = 'termine';
-        else if (prerequisOK) statut = 'en-cours';
-        else                   statut = 'bloque';
+        // Mêmes états que le sommaire (remarques d'Inès) : « Terminé » = quiz réussi.
+        var etat = etatModule(mod.id);
+        var statut = etat === 'termine' ? 'termine' : (etat === 'verrouille' ? 'bloque' : 'en-cours');
 
         // Icône selon statut
-        var iconeTexte = statut === 'termine' ? '✓' :
-                         statut === 'en-cours' ? '▶' : '🔒';
+        var iconeTexte = { 'termine': '✓', 'presque': '🔁', 'en-cours': '▶', 'a-decouvrir': '✨', 'verrouille': '🔒' }[etat];
 
         // Texte badge
-        var badgeTexte = statut === 'termine' ? 'Terminé' :
-                         statut === 'en-cours' ? 'En cours' : 'Bloqué';
+        var badgeTexte = { 'termine': 'Terminé', 'presque': 'Presque !', 'en-cours': 'En cours',
+                           'a-decouvrir': 'À découvrir', 'verrouille': 'Verrouillé' }[etat];
 
         // Construire la carte
         var carte = document.createElement('div');
@@ -7693,6 +8023,7 @@
     // Recommencer le quiz depuis zéro
     // ----------------------------------------------------------------
     function recommencerQuiz() {
+      profilEffacerPause();
       questionCourante = 0;
       reponsesChoisies = new Array(14).fill(null);
       afficherQuestion(0);
@@ -7729,7 +8060,7 @@
           c += '<div style="margin:0 0 20px 0">';
           c += '<div style="display:flex;gap:8px;align-items:center">';
           c += '<input id="dict-search-input" type="text" placeholder="🔍 Recherche un mot... ex : turbo, ABS, FAP" ';
-          c += 'style="flex:1;padding:11px 14px;background:#fff;color:#111111;border:2px solid var(--rouge-principal);border-radius:8px;font-size:14px;font-family:var(--police);outline:none" autocomplete="off">';
+          c += 'style="flex:1;min-width:0;padding:11px 14px;background:#fff;color:#111111;border:2px solid var(--rouge-principal);border-radius:8px;font-size:14px;font-family:var(--police);outline:none" autocomplete="off">';
           c += '<button onclick="dictClearSearch()" ';
           c += 'style="background:var(--rouge-principal);color:#fff;border:none;border-radius:8px;padding:11px 16px;cursor:pointer;font-size:14px;font-weight:700;white-space:nowrap;font-family:var(--police)">✕ Effacer</button>';
           c += '</div>';
@@ -8725,7 +9056,7 @@
           c += '<p style="color:var(--texte-secondaire);font-size:13px;margin:0">La panique coûte de l\'argent — le calme économise des vies. Ce guide est là pour ça.</p>';
           c += '</div>';
           c += '<h3 style="color:var(--rouge-principal);margin:20px 0 14px">Les 4 étapes quand ton véhicule s\'immobilise</h3>';
-          c += '<div style="background:var(--fond-cartes);border-left:4px solid var(--rouge-principal);border-radius:8px;padding:16px 18px;margin-bottom:12px">';
+          c += '<div class="consigne-securite" style="background:var(--fond-cartes);border-left:4px solid var(--rouge-principal);border-radius:8px;padding:16px 18px;margin-bottom:12px">';
           c += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">';
           c += '<div style="background:var(--rouge-principal);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">1</div>';
           c += '<strong style="color:#fff;font-size:15px">RESPIRE — Les 10 premières secondes</strong></div>';
@@ -8736,7 +9067,7 @@
           c += '<li style="color:var(--rouge-principal);font-size:13px;font-weight:600;padding:6px 0 2px">⛔ Ne pas freiner brutalement. Ne pas couper le moteur en roulant.</li>';
           c += '</ul>';
           c += '</div>';
-          c += '<div style="background:var(--fond-cartes);border-left:4px solid #f0a500;border-radius:8px;padding:16px 18px;margin-bottom:12px">';
+          c += '<div class="consigne-securite" style="background:var(--fond-cartes);border-left:4px solid #f0a500;border-radius:8px;padding:16px 18px;margin-bottom:12px">';
           c += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">';
           c += '<div style="background:#f0a500;color:#000;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">2</div>';
           c += '<strong style="color:#fff;font-size:15px">OBSERVE — Gare-toi en sécurité</strong></div>';
@@ -8747,7 +9078,7 @@
           c += '<li style="color:var(--texte-secondaire);font-size:14px;padding:4px 0">✅ Mets les roues braquées vers le trottoir (évite le départ)</li>';
           c += '</ul>';
           c += '</div>';
-          c += '<div style="background:var(--fond-cartes);border-left:4px solid var(--succes);border-radius:8px;padding:16px 18px;margin-bottom:12px">';
+          c += '<div class="consigne-securite" style="background:var(--fond-cartes);border-left:4px solid var(--succes);border-radius:8px;padding:16px 18px;margin-bottom:12px">';
           c += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">';
           c += '<div style="background:var(--succes);color:#000;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">3</div>';
           c += '<strong style="color:#fff;font-size:15px">AGIS — Sécurise la zone</strong></div>';
@@ -8758,7 +9089,7 @@
           c += '<li style="color:var(--texte-secondaire);font-size:14px;padding:4px 0">✅ Éloigne-toi de la voiture si odeur suspecte (essence, brûlé fort)</li>';
           c += '</ul>';
           c += '</div>';
-          c += '<div style="background:var(--fond-cartes);border-left:4px solid var(--texte-secondaire);border-radius:8px;padding:16px 18px;margin-bottom:20px">';
+          c += '<div class="consigne-securite" style="background:var(--fond-cartes);border-left:4px solid var(--texte-secondaire);border-radius:8px;padding:16px 18px;margin-bottom:20px">';
           c += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">';
           c += '<div style="background:var(--texte-secondaire);color:#000;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">4</div>';
           c += '<strong style="color:#fff;font-size:15px">NUMÉROS — Appelle les bons secours</strong></div>';
@@ -8793,7 +9124,7 @@
           }
 
           // Intro
-          c += '<div style="background:var(--fond-cartes);border-left:4px solid var(--rouge-principal);padding:16px 20px;border-radius:0 8px 8px 0;margin-bottom:24px">';
+          c += '<div class="consigne-securite" style="background:var(--fond-cartes);border-left:4px solid var(--rouge-principal);padding:16px 20px;border-radius:0 8px 8px 0;margin-bottom:24px">';
           c += '<p style="color:var(--rouge-principal);font-weight:800;font-size:16px;margin-bottom:6px">Méthode Drive Zen</p>';
           c += '<p style="color:var(--texte-principal);font-size:18px;font-weight:700;letter-spacing:0.04em">REGARDE → PROTÈGE → ALERTE</p>';
           c += '<p style="color:var(--texte-secondaire);font-size:13px;margin-top:8px">Dans toute situation d\'urgence : observe d\'abord, protège-toi et les autres, puis alerte les secours.</p>';
@@ -8811,6 +9142,7 @@
           c += situation('7',  '⛽', 'Erreur de carburant',          'NE DÉMARRE PAS LE MOTEUR — même si tu viens juste de mettre le contact. Appelle une dépanneuse immédiatement. Le réservoir devra être vidangé. Démarrer = injection endommagée = 1 000 à 6 000 €.');
           c += situation('8',  '🌡️', 'Surchauffe moteur',            'Stop immédiat dès que c\'est possible. Coupe le moteur. Laisse refroidir 30 à 45 minutes. N\'ouvre JAMAIS le bouchon de refroidissement à chaud — projection de liquide bouillant. Appelle l\'assistance.');
           c += situation('9',  '🔋', 'Batterie à plat',              'Câbles de démarrage : <strong style="color:var(--rouge-principal)">rouge (+)</strong> sur + batterie vide → rouge (+) sur + donneur → <strong style="color:#888">noir (-)</strong> sur - donneur → noir (-) sur masse métallique moteur. Moteur donneur en marche 5 min avant de démarrer.');
+          c += '<div class="consigne-securite consigne-ajoutee">Une petite étincelle quand tu branches la batterie, c\'est normal, pas d\'inquiétude. Garde simplement ton visage en retrait et ne fume pas à côté.</div>';
           c += situation('10', '💥', 'Accident',                     'Mets les warnings. Enfile le gilet AVANT de sortir. Pose le triangle à 30 m (150 m autoroute). Protège la zone. Appelle : <strong>15</strong> (SAMU) / <strong>17</strong> (Police) / <strong>18</strong> (Pompiers) / <strong>112</strong> (Europe).');
 
           // PARTIE 2 — Conditions difficiles
@@ -9397,7 +9729,7 @@
     // ----------------------------------------------------------------
     function getBonusVisites() {
       var data = localStorage.getItem('bonus-visites');
-      return data ? JSON.parse(data) : [];
+      return lireListeStockee(data);
     }
 
     function marquerBonusVu(index) {
@@ -9409,9 +9741,11 @@
     }
 
     function getProgressionTotal() {
-      var completes = getModulesCompletes();
+      // Remarques d'Inès : on compte les quiz RÉUSSIS (modules-debloques), plus
+      // les quiz seulement affichés — la barre ne contredit plus la liste.
+      var reussis = getModulesDebloques().filter(function(id) { return ORDRE_MODULES.indexOf(id) !== -1; });
       var bonusVus  = getBonusVisites();
-      var n = completes.length + bonusVus.length; // max 17 (8 modules + 9 bonus)
+      var n = reussis.length + bonusVus.length; // max 17 (8 modules + 9 bonus)
       if (tousLesBonusVus()) n += 1;   // félicitations débloquée = 18e
       if (formationComplete()) n += 1; // formation 100% complète  = 19e
       return Math.min(n, 19);
@@ -9428,7 +9762,137 @@
       return localStorage.getItem('formation-complete') === 'true';
     }
 
+    // ================================================================
+    // ÉTATS DES MODULES ET VERROUILLAGE (remarques d'Inès)
+    // Lecture seule : aucune donnée enregistrée n'est modifiée ici.
+    // ================================================================
+    var ORDRE_MODULES = ['module0', 'module1', 'module2', 'module3', 'module4', 'module5', 'module6', 'module7'];
+
+    // Modules 1 à 7 : fermés tant que le quiz du module précédent n'est pas
+    // réussi (sauf formation terminée). Le Module 0, le sommaire, l'accueil,
+    // le tableau de bord, les mentions légales, les bonus et la page de
+    // félicitations ne passent jamais par ce contrôle (règles inchangées).
+    function sectionVerrouillee(id) {
+      return /^module[1-7]$/.test(id) && !estSectionDebloquee(id);
+    }
+
+    // Premier module dont le quiz n'est pas encore réussi (null si tous le sont).
+    function premierQuizAReussir() {
+      var debloques = getModulesDebloques();
+      for (var i = 0; i < ORDRE_MODULES.length; i++) {
+        if (debloques.indexOf(ORDRE_MODULES[i]) === -1) return ORDRE_MODULES[i];
+      }
+      return null;
+    }
+
+    //  termine     = quiz réussi (modules-debloques : ouvre le module suivant)
+    //  presque     = quiz fait mais pas réussi (modules-completes sans debloques)
+    //  en-cours    = module ouvert (modules-demarres), quiz pas encore fait
+    //  a-decouvrir = accessible, jamais ouvert
+    //  verrouille  = le module précédent n'est pas encore réussi
+    function etatModule(id) {
+      if (getModulesDebloques().indexOf(id) !== -1) return 'termine';
+      if (id !== 'module0' && !estSectionDebloquee(id)) return 'verrouille';
+      if (getModulesCompletes().indexOf(id) !== -1) return 'presque';
+      if (getModulesDemarres().indexOf(id) !== -1) return 'en-cours';
+      return 'a-decouvrir';
+    }
+
+    // Module actuel = le premier module ouvert et pas encore terminé
+    // (null si la formation est terminée ou si tous les quiz sont réussis).
+    function moduleActuel() {
+      if (formationComplete()) return null;
+      for (var i = 0; i < ORDRE_MODULES.length; i++) {
+        var e = etatModule(ORDRE_MODULES[i]);
+        if (e !== 'termine' && e !== 'verrouille') return ORDRE_MODULES[i];
+      }
+      return null;
+    }
+
+    // Valeur envoyée à l'application (carte « Tu en es au module X ») :
+    // 'aucune' | 'module0'…'module7' | 'bonus' | 'terminee'.
+    function valeurProgression() {
+      if (formationComplete()) return 'terminee';
+      if (getModulesDemarres().length === 0 && getModulesDebloques().length === 0 &&
+          getModulesCompletes().length === 0) return 'aucune';
+      return moduleActuel() || 'bonus';
+    }
+
+    // Prévient l'application de la position de l'élève. Reste sur le
+    // téléphone (rien n'est envoyé à Firestore) ; sans effet dans un navigateur.
+    function envoyerProgression() {
+      try { envoyerEvenementFormation('progression:' + valeurProgression()); } catch (e) {}
+    }
+
+    function nomModule(id) { return id.replace('module', 'Module '); }
+
+    // Tableaux lisibles sur téléphone : chaque cellule reçoit le nom de sa
+    // colonne (affiché en petit au-dessus de la valeur, voir .tableau-empile).
+    // Ne touche ni au texte ni à l'ordre des cellules.
+    function etiqueterTableaux(racine) {
+      try {
+        (racine || document).querySelectorAll('.section-page table:not(.tableau-empile)').forEach(function(t) {
+          var entetes = t.querySelectorAll('thead th');
+          var ligneEntete = null;
+          if (!entetes.length) {
+            ligneEntete = t.querySelector('tr');
+            if (!ligneEntete || ligneEntete.querySelector('td') || !ligneEntete.querySelector('th')) return;
+            entetes = ligneEntete.querySelectorAll('th');
+            ligneEntete.classList.add('ligne-entete');
+          }
+          var noms = Array.prototype.map.call(entetes, function(th) { return th.textContent.trim(); });
+          t.querySelectorAll('tbody tr').forEach(function(tr) {
+            if (tr === ligneEntete) return;
+            Array.prototype.forEach.call(tr.children, function(cell, i) {
+              if (noms[i] && !cell.hasAttribute('data-label')) cell.setAttribute('data-label', noms[i]);
+            });
+          });
+          t.classList.add('tableau-empile');
+        });
+      } catch (e) { /* tableau inattendu : il reste affiché tel quel */ }
+    }
+    // Les panneaux (Modules 4 et 6, bonus, dictionnaire) sont créés à la demande.
+    document.addEventListener('DOMContentLoaded', function() {
+      etiqueterTableaux();
+      try {
+        var enAttente = null;
+        new MutationObserver(function() {
+          if (enAttente) return;
+          enAttente = setTimeout(function() { enAttente = null; etiqueterTableaux(); }, 30);
+        }).observe(document.body, { childList: true, subtree: true });
+      } catch (e) {}
+    });
+
+    function allerAuQuiz(idModule) {
+      afficherSection(idModule);
+      setTimeout(function() {
+        var bloc = document.getElementById('quiz-' + idModule + '-bloc');
+        if (bloc) bloc.scrollIntoView({ block: 'start' });
+      }, 60);
+    }
+
+    // Écran rassurant à la place d'un module encore fermé. N'enregistre rien :
+    // ni « module démarré », ni dernière page visitée.
+    function afficherModuleVerrouille(idSection) {
+      document.querySelectorAll('.section-page').forEach(function(s) { s.classList.remove('active'); });
+      document.querySelectorAll('[data-section]').forEach(function(l) { l.classList.remove('actif'); });
+      var aReussir = premierQuizAReussir() || 'module0';
+      var c = '';
+      c += '<div class="verrou-module-carte">';
+      c += '<div class="verrou-module-icone" aria-hidden="true">🔒</div>';
+      c += '<h1>Le ' + nomModule(idSection) + ' n\'est pas encore ouvert</h1>';
+      c += '<p>Pas d\'inquiétude : les modules s\'ouvrent l\'un après l\'autre, pour que chaque notion prépare la suivante.</p>';
+      c += '<p class="verrou-module-consigne">Pour avancer, réussis d\'abord le quiz du ' + nomModule(aReussir) + '.</p>';
+      c += '<button type="button" class="sommaire-reprendre" onclick="allerAuQuiz(\'' + aReussir + '\')">Aller au quiz du ' + nomModule(aReussir) + ' →</button>';
+      c += '<button type="button" class="sommaire-reprendre neutre" onclick="afficherSection(\'sommaire\')">← Retour au sommaire</button>';
+      c += '</div>';
+      document.getElementById('module-verrouille-contenu').innerHTML = c;
+      document.getElementById('module-verrouille').classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
     function estSectionDebloquee(id) {
+      if (formationComplete()) return true;
       var c = getModulesDebloques();
       var map = {
         'module0': true,
@@ -9528,23 +9992,50 @@
         'module7': '🔒 se débloque après le Module 6'
       };
 
-      items.forEach(function(item) {
-        var done       = completes.indexOf(item.id) !== -1;
-        var accessible = toutFini || item.prerequis === null || debloques.indexOf(item.prerequis) !== -1;
-        var statut     = done ? 'termine' : (accessible ? 'accessible' : 'verrouille');
+      // États (remarques d'Inès), lus seulement — aucune donnée n'est modifiée :
+      //  termine     = quiz réussi (modules-debloques : ouvre le module suivant)
+      //  presque     = quiz fait mais pas réussi (modules-completes sans debloques)
+      //  en-cours    = module ouvert (modules-demarres), quiz pas encore fait
+      //  a-decouvrir = accessible, jamais ouvert
+      //  verrouille  = le module précédent n'est pas encore réussi
+      var etats = items.map(function(item) { return etatModule(item.id); });
+      var idActuel = moduleActuel();
+      var indexActuel = items.map(function(item) { return item.id; }).indexOf(idActuel);
+      var textesEtat = {
+        'termine':     { icone: '✅', texte: 'Terminé' },
+        'presque':     { icone: '🔁', texte: 'Presque ! Refais le quiz pour ouvrir la suite' },
+        'en-cours':    { icone: '▶',  texte: 'En cours' },
+        'a-decouvrir': { icone: '✨', texte: 'À découvrir' },
+        'verrouille':  { icone: '🔒', texte: 'Verrouillé' }
+      };
+
+      items.forEach(function(item, idx) {
+        var etat       = etats[idx];
+        var accessible = etat !== 'verrouille';
+        var actuel     = idx === indexActuel;
+        var classeBase = etat === 'termine' ? 'termine' : (accessible ? 'accessible' : 'verrouille');
+        var classes    = 'sommaire-item ' + classeBase + ' etat-' + etat + (actuel ? ' etat-actuel' : '');
         var onclick    = accessible ? ' onclick="afficherSection(\'' + item.id + '\')"' : '';
         var modInfo    = modulesData.filter(function(m) { return m.id === item.id; })[0];
-        c += '<div class="sommaire-item ' + statut + '"' + onclick + '>';
+        var te         = textesEtat[etat];
+        c += '<div class="' + classes + '"' + onclick + (actuel ? ' aria-current="step"' : '') + '>';
         c += '<span class="sommaire-item-emoji">' + item.emoji + '</span>';
         c += '<div class="sommaire-item-info">';
+        if (actuel) c += '<span class="sommaire-ici">📍 Tu es ici</span>';
         c += '<span class="sommaire-item-label">' + item.label + '</span>';
         if (modInfo) c += '<span class="sommaire-item-resume">' + modInfo.sousTitre + '</span>';
-        if (!done && !accessible) c += '<span class="sommaire-item-sub">' + sousTitres[item.id] + '</span>';
-        if (done) c += '<span class="sommaire-item-sub" style="color:var(--succes)">✅ Complété</span>';
+        c += '<span class="sommaire-etat"><span class="sommaire-etat-icone" aria-hidden="true">' + te.icone + '</span>' + te.texte + '</span>';
+        if (etat === 'verrouille') {
+          var precedent = item.prerequis.replace('module', 'Module ');
+          c += '<span class="sommaire-item-sub">Termine le quiz du ' + precedent + ' pour l\'ouvrir.</span>';
+        }
+        if (accessible && etat !== 'termine' && quizEnPausePourModule(item.id)) {
+          c += '<span class="sommaire-pause">⏸ Quiz en pause — tu reprendras où tu en étais.</span>';
+        }
+        if (etat === 'en-cours' || etat === 'presque') {
+          c += '<button type="button" class="sommaire-reprendre' + (etat === 'presque' ? ' neutre' : '') + '" onclick="event.stopPropagation(); afficherSection(\'' + item.id + '\')">Reprendre →</button>';
+        }
         c += '</div>';
-        if (done)            c += '<span class="sommaire-item-statut">✅</span>';
-        else if (!accessible)c += '<span class="sommaire-item-statut">🔒</span>';
-        else                 c += '<span class="sommaire-item-statut" style="color:var(--rouge-principal);font-weight:700">▶</span>';
         c += '</div>';
       });
 
@@ -9643,6 +10134,23 @@
       }
       c += '</div>';
 
+      // ── TOUTES LES PAGES (reprend exactement l'ancien menu ☰) ─────────
+      // Aucun accès ne disparaît avec le bouton « ☰ Sommaire » (décision de Pascal).
+      var toutesLesPages = [
+        ['accueil', 'Accueil'], ['dashboard', 'Mon Tableau de Bord'],
+        ['module0', 'Module 0 — Mindset'], ['module1', 'Module 1 — Quelle voiture j\'ai ?'],
+        ['module2', 'Module 2 — Démarrer sans stress'], ['module3', 'Module 3 — Lire tes pneus comme un pro'],
+        ['module4', 'Module 4 — Comprendre sous le capot'], ['module5', 'Module 5 — Éviter les grosses galères'],
+        ['module6', 'Module 6 — Parler au garagiste sans se faire avoir'], ['module7', 'Module 7 — Le Dictionnaire du Garagiste'],
+        ['bonus', 'Bonus']
+      ];
+      c += '<nav class="sommaire-toutes-pages" aria-label="Toutes les pages">';
+      c += '<p>Toutes les pages</p>';
+      toutesLesPages.forEach(function(p) {
+        c += '<a href="#' + p[0] + '" onclick="afficherSection(\'' + p[0] + '\'); return false;">' + p[1] + '</a>';
+      });
+      c += '</nav>';
+
       document.getElementById('sommaire-contenu').innerHTML = c;
     }
 
@@ -9658,6 +10166,7 @@
 
       // Poser le flag de formation complète dans localStorage
       localStorage.setItem('formation-complete', 'true');
+      envoyerProgression();
 
       var btnZone = document.getElementById('btn-app-felicitations');
       if (!btnZone) return;
@@ -9731,10 +10240,13 @@
     // Bouton CTA hero → scroll vers le simulateur
     // ----------------------------------------------------------------
     function lancerSimulateur() {
-      // Réinitialiser le quiz
-      questionCourante = 0;
-      reponsesChoisies = new Array(14).fill(null);
-      afficherQuestion(0);
+      // Réinitialiser le quiz, sauf s'il est en pause (on ne perd jamais des
+      // réponses sans prévenir)
+      if (!reponsesChoisies.some(function(r) { return r !== null; })) {
+        questionCourante = 0;
+        reponsesChoisies = new Array(14).fill(null);
+      }
+      afficherQuestion(questionCourante);
       // Scroll vers le simulateur
       setTimeout(function() {
         document.getElementById('ancre-simulateur').scrollIntoView({ behavior: 'smooth' });

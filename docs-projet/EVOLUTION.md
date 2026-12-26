@@ -6,6 +6,25 @@ Format : **AAAA-MM-JJ — Titre** puis résumé court (quoi, impact éventuel).
 
 ---
 
+## 2026-12-25 — Remarques d'Inès : lisibilité et repérage (chantier `chantier-remarques-ines`, BACKLOG B95)
+
+- **Exemple validé** par Inès (Module 4 + sommaire + en-tête), puis **généralisé** à toute la formation web. Branche `chantier-remarques-ines` créée depuis `chantier-siret` dans les deux dépôts. **Rien n'est commité.**
+- **Formation web** (`formation-web/index.html`, UTF-8 sans BOM, fins de ligne CRLF conservées) :
+  - numéro de question en double retiré des 9 quiz (profil compris) ; **quiz en pause** gardés sur le téléphone (`quiz-en-cours-<quiz>`, `quiz-en-cours-profil`), effacés à la fin ou si on recommence ; « Quiz en pause » affiché dans le sommaire ;
+  - barres verticales colorées retirées partout (titres de leçon en gras) ; **repère unique de sécurité** (fond doré léger + cadre fin) sur 21 blocs validés par Pascal ;
+  - bouton **« ☰ Sommaire »** dans l'en-tête fixe (remplace le menu ☰ ; ses pages sont reprises en bas du sommaire, « Toutes les pages ») ; « ← Retour au menu du module » (Modules 4 et 6) ;
+  - **états** dans le sommaire et le tableau de bord, lus sans rien modifier : Terminé (= quiz réussi), « Presque ! Refais le quiz pour ouvrir la suite » (sans rouge), En cours + Reprendre, À découvrir, Verrouillé + quiz à réussir, « 📍 Tu es ici » ; barre globale et tableau de bord comptent les quiz **réussis** (repère de position conservé après la fin) ;
+  - **verrouillage vérifié à chaque ouverture** (Modules 1 à 7) : écran rassurant « Le Module N n'est pas encore ouvert » + bouton vers le quiz à réussir ; aucune donnée enregistrée, aucun `module_started`. Constat : l'ancien menu ☰ ouvrait n'importe quel module (le contrôle n'existait pas). Bonus, félicitations, sommaire, tableau de bord, accueil, mentions légales : règles inchangées ;
+  - lecture prudente de la mémoire (une liste abîmée n'empêche plus la page de s'ouvrir ; la donnée n'est pas réécrite) ;
+  - **tableaux en cartes empilées** sous 600 px (nom de colonne au-dessus de chaque valeur) : plus aucun défilement horizontal à 375 et 320 px sur toutes les pages, panneaux et bonus (26 cas avant) ; champ de recherche du dictionnaire corrigé (320 px) ;
+  - **5 consignes de sécurité ajoutées** (textes de Pascal ; a-b-c mis au « vous » de la leçon roue, validés ; b complété « puis la roue crevée ») : cric et chandelle, roue sous la voiture, resserrage, étincelle (batterie + fiche « Batterie à plat »), acide. Texte existant proche : étape 6.3 « Glisser la roue crevée sous le bas de caisse comme protection au cas où le cric glisserait » (même idée, pas de contradiction) ;
+  - message **`progression:<position>`** envoyé à l'app à chaque ouverture et avancée ; lien de l'app `#…&reprendre=moduleN` (valeurs inconnues ignorées, verrouillage appliqué) ;
+  - **barre des quiz** (demande de Pascal) : elle compte les questions **répondues** ÷ total (9 quiz, profil compris, quiz repris après une pause) — question 1 sans réponse = 0 %, 100 % seulement après la dernière réponse ; le texte « Question X sur Y » ne change pas ; contour gris clair visible même à 0 % (aussi sur la barre du tableau de bord, même style).
+- **App** (`mecano_a_bord`) : `FormationProgress` garde la position **sur le téléphone uniquement** (jamais Firestore — couvert par la politique de confidentialité, section 3) ; carte de l'accueil « Tu en es au module X » + bouton (Commencer / Reprendre / Revoir / Ouvrir) ; sans réseau : message + « Réessayer » ; iPhone : carte générique « Ouvrir la formation » (B84, B94). **Tests : 385 → 407** (22 nouveaux, `test/formation_position_test.dart`). `flutter analyze` : 0 erreur, 0 avertissement (44 « info » inchangées, B80).
+- **Vérifié** : 57 essais automatiques de la formation dans Edge sans fenêtre (dont 18 sur la barre des quiz : première question, milieu, dernière question, quiz repris, quiz recommencé, retour en arrière, contour) (ancien élève avancé, module verrouillé ouvert avant le changement, quiz raté puis réussi, quiz en pause, mémoire vide ou abîmée, lien de l'app, formation terminée, aucune erreur JavaScript) ; largeurs à 375 et 320 px ; captures à 375 px (`Documents\Captures_Ines\2026-12-25_generalisation`). **Non vérifié** : rendu sur un vrai téléphone (Samsung, iPhone), carte de l'accueil à l'écran, pont app ↔ formation de bout en bout (la formation modifiée n'est pas en ligne).
+
+---
+
 ## 2026-12-25 — SIRET et identité de l'éditeur (chantier `chantier-siret`)
 
 - **Registre vérifié par Pascal** : SIREN 531 007 128, **SIRET 531 007 128 00071**, Pascal Chathuant, Entrepreneur individuel (EI). Le nom commercial inscrit au registre n'est **jamais affiché** : partout « Mécano à Bord » (note dans CLAUDE.md). Mention « régime de la micro-entreprise » retirée des CGV (décision de Pascal). Adresse **inchangée** (« section Cluny ») : orthographe en cours de vérification → **B93**, bloquant avant publication.

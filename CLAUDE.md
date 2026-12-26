@@ -426,6 +426,9 @@ Firebase iOS, bundle ID, Podfile, Info.plist, Codemagic, TestFlight, iPhone rée
   mentions légales app + formation web, CGV, politique de confidentialité
   → nécessite une nouvelle version de l'app.
 - Confirmer l'orthographe de l'adresse Cluny / Clugny (B93).
+- 🔴 AVANT TOUTE VENTE SUR iPHONE : Safari peut effacer la progression,
+  les quiz en pause et la licence de la formation après 7 jours sans
+  visite → voir BACKLOG B94 (validé seulement par un test sur vrai iPhone).
 - Remplacer le placeholder iPhone du bloc Compatibilité.
 - Revoir « dongle OBD tiers » selon le fournisseur retenu.
 - Réglages → Assistant IA : Copilot et Meta AI sélectionnables mais NON

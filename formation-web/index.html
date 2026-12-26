@@ -2444,6 +2444,32 @@
     /* Verrouillé : la phrase « Termine le quiz… » doit rester lisible */
     .sommaire-item.etat-verrouille { opacity: 0.75; }
     .sommaire-item.etat-verrouille .sommaire-item-sub { color: var(--texte-secondaire); font-size: 13px; }
+    /* Fiche d'urgence : toujours accessible depuis le sommaire */
+    .sommaire-urgence {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 56px;
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      background: rgba(240, 165, 0, 0.10);
+      border: 1px solid rgba(240, 165, 0, 0.45);
+      border-radius: 12px;
+      color: var(--texte-principal);
+      font-family: var(--police);
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sommaire-urgence strong { color: #f5b942; font-size: 15px; }
+    .sommaire-urgence-icone { font-size: 26px; flex-shrink: 0; }
+    /* Bonus du sommaire : la règle de chaque bonus, en texte */
+    .sommaire-bonus-sub-item { min-height: 48px; cursor: pointer; }
+    .sommaire-bonus-sub-item.bonus-ferme { cursor: default; opacity: 0.8; }
+    .sommaire-bonus-regle { font-size: 12px; color: var(--texte-secondaire); flex-shrink: 0; text-align: right; }
+
     /* Écran « module pas encore ouvert » */
     .verrou-module-carte {
       max-width: 520px;
@@ -9043,7 +9069,9 @@
         num: 6,
         emoji: '🧘',
         titre: 'Drive Zen — Sécurité & Réflexes, Pas de Panique',
-        prerequis: 'module2',
+        // Fiche d'urgence : accessible dès le début (décision de Pascal,
+        // 25/12/2026). Avant : après le quiz du Module 2 réussi.
+        prerequis: null,
         contenu: function() {
           var sep2 = '<div style="border-top:2px solid var(--rouge-principal);margin:28px 0 16px 0"></div>';
           var c = '';
@@ -9968,6 +9996,12 @@
       }
       c += '</div>';
 
+      // ── FICHE D'URGENCE (toujours accessible) ───────────────────
+      c += '<button type="button" class="sommaire-urgence" onclick="ouvrirFicheUrgence()">';
+      c += '<span class="sommaire-urgence-icone" aria-hidden="true">🆘</span>';
+      c += '<span><strong>Un souci sur la route ?</strong><br>La fiche d\'urgence : les bons réflexes, à tout moment.</span>';
+      c += '</button>';
+
       // ── LISTE MODULES PRINCIPAUX ─────────────────────────────────
       c += '<div class="sommaire-liste">';
 
@@ -10040,47 +10074,31 @@
       });
 
       // ── GROUPE BONUS ────────────────────────────────────────────
-      var bonusDebloque = toutFini || debloques.indexOf('module7') !== -1;
-      var bonusStatut   = bonusDebloque ? 'accessible' : 'verrouille';
-      c += '<div class="sommaire-bonus-groupe ' + bonusStatut + '">';
+      // Chaque bonus suit SA règle (bonusData[].prerequis), comme sur la page
+      // Bonus : l'ancienne annonce « tous après le Module 7 » était fausse.
+      var bonusDispo = bonusData.map(function(b) { return toutFini || b.prerequis === null || debloques.indexOf(b.prerequis) !== -1; });
+      var nbDispo = bonusDispo.filter(Boolean).length;
+      c += '<div class="sommaire-bonus-groupe ' + (nbDispo > 0 ? 'accessible' : 'verrouille') + '">';
       c += '<div class="sommaire-bonus-header">';
       c += '<span class="sommaire-item-emoji">🎁</span>';
       c += '<div class="sommaire-item-info">';
       c += '<span class="sommaire-item-label">Bonus Exclusifs — 9 bonus</span>';
-      if (!bonusDebloque) {
-        c += '<span class="sommaire-item-sub">🔒 se débloquent tous après le Module 7</span>';
-      } else {
-        c += '<span class="sommaire-item-sub" style="color:var(--succes)">' + bonusVus.length + ' / 9 bonus découverts</span>';
-      }
+      c += '<span class="sommaire-item-sub">' + nbDispo + ' / 9 disponibles · ' + bonusVus.length + ' / 9 découverts — les autres s\'ouvrent au fil des modules</span>';
       c += '</div>';
-      if (bonusDebloque) {
-        c += '<span class="sommaire-item-statut" onclick="afficherSection(\'bonus\')" style="cursor:pointer;color:var(--rouge-principal);font-weight:700">▶</span>';
-      } else {
-        c += '<span class="sommaire-item-statut">🔒</span>';
-      }
       c += '</div>';
-      if (bonusDebloque) {
-        var bonusTitres = [
-          '📅 #1 PDF Entretien 12 mois',
-          '💬 #2 Groupe privé Discord',
-          '✅ #3 Checklist Entretien Simple',
-          '🧰 #4 Kit de Survie Voiture',
-          '🚗 #5 Remorquage & Crochet de Remorquage',
-          '🧘 #6 Drive Zen — Sécurité &amp; Réflexes, Pas de Panique',
-          '🌿 #7 Rouler Malin — Éco-conduite',
-          '⚙️ #8 Bien Utiliser sa Boîte Automatique (BVA)',
-          '📋 #9 Documents Officiels — Vente &amp; Carte Grise'
-        ];
-        c += '<div class="sommaire-bonus-detail">';
-        bonusTitres.forEach(function(titre, idx) {
-          var vu = bonusVus.indexOf(idx) !== -1;
-          c += '<div class="sommaire-bonus-sub-item" onclick="afficherSection(\'bonus\')">';
-          c += '<span style="font-size:12px;color:' + (vu ? 'var(--succes)' : 'var(--texte-secondaire)') + '">' + titre + '</span>';
-          if (vu) c += '<span style="color:var(--succes);font-size:12px;flex-shrink:0">✅</span>';
-          c += '</div>';
-        });
+      c += '<div class="sommaire-bonus-detail">';
+      bonusData.forEach(function(b, idx) {
+        var dispo = bonusDispo[idx];
+        var vu = bonusVus.indexOf(idx) !== -1;
+        var regle = dispo ? (vu ? '✅ Découvert' : '✨ Disponible')
+                          : '🔒 Après le quiz du ' + nomModule(b.prerequis) + ' réussi';
+        c += '<div class="sommaire-bonus-sub-item' + (dispo ? '' : ' bonus-ferme') + '"' +
+             (dispo ? ' onclick="afficherSection(\'bonus\'); ouvrirBonus(' + idx + ')" role="button" tabindex="0"' : '') + '>';
+        c += '<span style="font-size:12px;color:' + (dispo ? 'var(--texte-principal)' : 'var(--texte-secondaire)') + '">' + b.emoji + ' #' + b.num + ' ' + b.titre + '</span>';
+        c += '<span class="sommaire-bonus-regle">' + regle + '</span>';
         c += '</div>';
-      }
+      });
+      c += '</div>';
       c += '</div>'; // fin bonus-groupe
 
       // ── ITEM FÉLICITATIONS ────────────────────────────────────────
@@ -10149,6 +10167,7 @@
       toutesLesPages.forEach(function(p) {
         c += '<a href="#' + p[0] + '" onclick="afficherSection(\'' + p[0] + '\'); return false;">' + p[1] + '</a>';
       });
+      c += '<a href="#bonus" onclick="ouvrirFicheUrgence(); return false;">🆘 Fiche d\'urgence — les bons réflexes sur la route</a>';
       c += '</nav>';
 
       document.getElementById('sommaire-contenu').innerHTML = c;
@@ -10214,9 +10233,11 @@
       if (merci) merci.style.display = 'block';
     }
 
-    function ouvrirBonus(index) {
+    function ouvrirBonus(index, options) {
       var b = bonusData[index];
-      marquerBonusVu(index); // Progression sommaire : marquer ce bonus comme vu
+      // Progression sommaire : marquer ce bonus comme vu — sauf accès direct à
+      // la fiche d'urgence, qui ne fait avancer ni ne débloque rien.
+      if (!(options && options.sansProgression)) marquerBonusVu(index);
       document.getElementById('bonus-grille-container').style.display = 'none';
       var detail = document.getElementById('bonus-detail');
       detail.classList.add('visible');
@@ -10228,6 +10249,20 @@
 
       document.getElementById('bonus-detail-contenu').innerHTML = b.contenu();
       window.scrollTo(0, 0);
+    }
+
+    // Fiche d'urgence (Bonus #6 Drive Zen) : ouverte directement depuis le
+    // sommaire et « Toutes les pages », à tout moment. N'enregistre aucune
+    // progression et n'envoie pas module_started (ce n'est pas un module).
+    function indexFicheUrgence() {
+      for (var i = 0; i < bonusData.length; i++) { if (bonusData[i].num === 6) return i; }
+      return -1;
+    }
+    function ouvrirFicheUrgence() {
+      var i = indexFicheUrgence();
+      if (i === -1) { afficherSection('bonus'); return; }
+      afficherSection('bonus');
+      ouvrirBonus(i, { sansProgression: true });
     }
 
     function retourBonus() {

@@ -69,11 +69,17 @@
   // ── Encadrés : un élément avec fond ou bordure visibles ──
   function estBoite(el) {
     if (!(el instanceof HTMLElement)) return false;
-    if (/^(TABLE|DETAILS|IMG|IFRAME|BUTTON|H[1-6])$/.test(el.tagName)) return el.tagName === 'TABLE';
+    if (/^(TABLE|DETAILS|IMG|IFRAME|BUTTON|H[1-6]|INPUT|SELECT|TEXTAREA|SPAN|STRONG|EM|A|BR)$/.test(el.tagName)) return el.tagName === 'TABLE';
     var cl = el.className || '';
-    if (/\b(bloc-[a-z-]+|bc-etape|v2-carte|encadre-[a-z-]+|question-carte|formation-galerie-photos)\b/.test(cl)) return true;
-    var s = el.getAttribute('style') || '';
-    return /background(-color)?\s*:(?!\s*(none|transparent))/.test(s) || /(^|;)\s*border\s*:\s*[1-9]/.test(s);
+    if (/(bloc-[a-z-]+|bc-etape|v2-carte|encadre-[a-z-]+|question-carte|phrase-cle)/.test(cl)) return true;
+    var cs = getComputedStyle(el);
+    var fond = cs.backgroundColor, transparent = /rgba\(0, 0, 0, 0\)|transparent/.test(fond);
+    var bord = parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderBottomWidth) > 0;
+    if (bord) return true;
+    if (transparent) return false;
+    var p = el.parentElement;
+    while (p) { var b = getComputedStyle(p).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b !== fond; p = p.parentElement; }
+    return true;
   }
   function compterBoites(el) {
     if (!(el instanceof HTMLElement)) return 0;
@@ -226,6 +232,18 @@
   function decouper(lecon, corps, menu) {
     // Unités = éléments de premier niveau ; les grilles de cartes et les tableaux longs sont répartis.
     var unites = [];
+    // Bloc neutre trop gros (sans fond ni bordure) : ouvert pour répartir son contenu
+    function deplier(conteneur) {
+      [].slice.call(conteneur.childNodes).forEach(function (c) {
+        if (c instanceof HTMLElement && c.tagName === 'DIV' && !estBoite(c) && !c.id && c.children.length >= 2 &&
+            !c.querySelector('input, select, textarea') && (compterBoites(c) > BUDGET_BOITES || mots(c.textContent) > BUDGET_MOTS)) {
+          deplier(c);
+          while (c.firstChild) conteneur.insertBefore(c.firstChild, c);
+          c.remove();
+        }
+      });
+    }
+    deplier(corps);
     [].slice.call(corps.childNodes).forEach(function (n) {
       if (n.nodeType === 3 && !n.textContent.trim()) return;
       if (n.nodeType === 8) return;
@@ -320,9 +338,11 @@
     var num = numeroLecon(titre);
     var menu = LECONS_MENU.indexOf(num) !== -1;
     // corps = tout ce qui suit le titre
-    var corps = document.createElement('div');
+    var corps = document.createElement('div'); corps.className = 'v2-corps-temporaire';
     var n = h2 ? h2.nextSibling : lecon.firstChild;
-    while (n) { var s = n.nextSibling; corps.appendChild(n); n = s; }
+    var nodes = []; while (n) { nodes.push(n); n = n.nextSibling; }
+    lecon.appendChild(corps);                 // reste dans la page : les styles réels sont lisibles
+    nodes.forEach(function (x) { corps.appendChild(x); });
     // paragraphes longs raccourcis (avant découpage)
     [].slice.call(corps.querySelectorAll('p, li, .bloc-solution, .bloc-probleme, .regle-detail, .regle-texte, div')).forEach(raccourcir);
     var etapes = decouper(lecon, corps, menu);
@@ -336,6 +356,7 @@
     } else {
       lecon.appendChild(construire(lecon, etapes, menu));
     }
+    if (corps.parentNode) { while (corps.firstChild) lecon.insertBefore(corps.firstChild, corps); corps.remove(); }
     lierMots(lecon);
     normaliser(lecon);
   }
@@ -346,20 +367,27 @@
     section.setAttribute('data-v2-fait', '1');
     window.v2ReponsesQuiz[section.id] = marquerReponsesQuiz(section);
     var wrap = section.querySelector('.module-wrapper, .contenu-module') || section;
-    var enfants = [].slice.call(wrap.children);
-    var lecon = null;
-    enfants.forEach(function (el) {
-      if (el.matches('h2.lecon-titre')) {
-        lecon = document.createElement('div'); lecon.className = 'v2-lecon-bloc';
-        lecon.setAttribute('data-v2-titre', el.textContent.trim());
-        wrap.insertBefore(lecon, el); lecon.appendChild(el); return;
-      }
-      if (el.matches('.quiz-module-bloc, .btn-pdf-zone, .souscapot-menu, .souscapot-panel, .garagiste-menu, .garagiste-panel, .module-page-header, .module-hero-img, script')) { lecon = null; return; }
-      if (lecon) lecon.appendChild(el);
+    // Les titres de leçon peuvent être à plusieurs niveaux (une balise fermée trop tôt
+    // dans la version actuelle fait remonter des leçons d'un niveau) : chaque niveau est traité.
+    var parents = [];
+    section.querySelectorAll('h2.lecon-titre').forEach(function (h) {
+      if (!h.closest('.quiz-module-bloc') && parents.indexOf(h.parentElement) === -1) parents.push(h.parentElement);
     });
-    wrap.querySelectorAll(':scope > .v2-lecon-bloc').forEach(function (l) { traiterLecon(l, section.id, l.getAttribute('data-v2-titre')); });
-    // Introduction du module (avant la 1re leçon) : mise en forme seulement
-    normaliser(wrap);
+    parents.forEach(function (parent) {
+      var lecon = null;
+      [].slice.call(parent.children).forEach(function (el) {
+        if (el.matches('h2.lecon-titre')) {
+          lecon = document.createElement('div'); lecon.className = 'v2-lecon-bloc';
+          lecon.setAttribute('data-v2-titre', el.textContent.trim());
+          parent.insertBefore(lecon, el); lecon.appendChild(el); return;
+        }
+        if (el.matches('.quiz-module-bloc, .btn-pdf-zone, .souscapot-menu, .souscapot-panel, .garagiste-menu, .garagiste-panel, .module-page-header, .module-hero-img, .module-wrapper, script') || el.querySelector('.quiz-module-bloc')) { lecon = null; return; }
+        if (lecon) lecon.appendChild(el);
+      });
+      parent.querySelectorAll(':scope > .v2-lecon-bloc').forEach(function (l) { traiterLecon(l, section.id, l.getAttribute('data-v2-titre')); });
+    });
+    // Introduction du module (avant la 1re leçon) et éléments hors leçon : mise en forme seulement
+    normaliser(section);
   }
   window.v2TraiterModule = traiterModule;
 

@@ -243,7 +243,8 @@
     // Bloc neutre trop gros (sans fond ni bordure) : ouvert pour répartir son contenu
     function deplier(conteneur) {
       [].slice.call(conteneur.childNodes).forEach(function (c) {
-        if (c instanceof HTMLElement && c.tagName === 'DIV' && !estBoite(c) && !c.id && c.children.length >= 2 &&
+        if (c instanceof HTMLElement && c.tagName === 'DIV' && !c.id && c.children.length >= 2 &&
+            (!estBoite(c) || mots(c.textContent) > 2 * BUDGET_MOTS || [].filter.call(c.children, estBoite).length >= 3) &&
             !c.querySelector('input, select, textarea') && (compterBoites(c) > BUDGET_BOITES || mots(c.textContent) > BUDGET_MOTS)) {
           deplier(c);
           while (c.firstChild) conteneur.insertBefore(c.firstChild, c);
@@ -358,11 +359,14 @@
     nodes.forEach(function (x) { corps.appendChild(x); });
     // paragraphes longs raccourcis (avant découpage)
     [].slice.call(corps.querySelectorAll('p, li, .bloc-solution, .bloc-probleme, .regle-detail, .regle-texte, div')).forEach(raccourcir);
+    // Le bouton « Retour au menu du module » reste sous les étapes (jamais une étape à lui seul)
+    var retours = [].filter.call(corps.children, function (c) { return c.querySelector && c.querySelector('.btn-souscapot-retour, .btn-garagiste-retour, [onclick*="afficherMenu"]') && mots(c.textContent) < 12; });
+    retours.forEach(function (r) { r.remove(); });
     var etapes = decouper(lecon, corps, menu);
     var entete = document.createElement('div'); entete.className = 'v2-entete-lecon';
     entete.innerHTML = (window.V2rappel ? window.V2rappel(idSection) : '') + '<span class="v2-famille">' + famille(titre) + '</span>';
     lecon.insertBefore(entete, lecon.firstChild);
-    var total = etapes.reduce(function (s, u) { return s + u.reduce(function (a, x) { return a + mots(x.textContent); }, 0); }, 0);
+    var total = etapes.reduce(function (s, u) { return s + u.reduce(function (a, x) { return a + poidsMots(x); }, 0); }, 0);
     var totalBoites = etapes.reduce(function (s, u) { return s + u.reduce(function (a, x) { return a + compterBoites(x); }, 0); }, 0);
     if (etapes.length <= 1 || (total < 230 && totalBoites <= BUDGET_BOITES && !menu)) {
       etapes.forEach(function (u) { u.forEach(function (x) { lecon.appendChild(x); }); });
@@ -370,6 +374,7 @@
       lecon.appendChild(construire(lecon, etapes, menu));
     }
     if (corps.parentNode) { while (corps.firstChild) lecon.insertBefore(corps.firstChild, corps); corps.remove(); }
+    retours.forEach(function (r) { lecon.appendChild(r); });
     lierMots(lecon);
     normaliser(lecon);
   }

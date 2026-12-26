@@ -39,13 +39,13 @@
   }
   // Repère dans un module le passage qui contient la réponse de chaque question du quiz
   var VIDES = ' les des une un le la de du et en au aux pour par sur avec sans que qui est sont ton ta tes son sa ses il elle on ce cette ces dans plus ne pas ou a l d '.split(' ');
-  function motsCles(t) { return norm(t).split(' ').filter(function (m) { return m.length > 2 && VIDES.indexOf(m) === -1; }); }
+  function motsCles(t) { var l = norm(t).split(' ').filter(function (m) { return m.length > 2 && VIDES.indexOf(m) === -1; }); return l.length ? l : norm(t).split(' ').filter(Boolean); }
   function marquerReponsesQuiz(section) {
     var ids = { module0: 'm0', module1: 'e1', module2: 'e2', module3: 'e3', module4: 'e4', module5: 'e5', module6: 'e6', module7: 'm7' };
     var qz = window.quizzesModules && window.quizzesModules[ids[section.id]];
     if (!qz) return [];
-    var blocs = [].slice.call(section.querySelectorAll('p, li, td, .bloc-solution, .bloc-probleme, .regle-texte, .regle-detail, div'))
-      .filter(function (b) { return !b.closest('.quiz-module-bloc') && b.textContent.trim() && !b.querySelector('p, li, td, div, table'); });
+    var blocs = [].slice.call(section.querySelectorAll('p, li, td, tr, .bloc-solution, .bloc-probleme, .regle-texte, .regle-detail, div'))
+      .filter(function (b) { return !b.closest('.quiz-module-bloc') && b.textContent.trim() && (b.tagName === 'TR' || !b.querySelector('p, li, td, div, table')); });
     var resultats = [];
     qz.questions.forEach(function (q, k) {
       var rep = motsCles(q.options[q.correcte]), ques = motsCles(q.texte), meilleur = null, score = 0;
@@ -73,7 +73,7 @@
     var cl = el.className || '';
     if (/\b(bloc-[a-z-]+|bc-etape|v2-carte|encadre-[a-z-]+|question-carte|formation-galerie-photos)\b/.test(cl)) return true;
     var s = el.getAttribute('style') || '';
-    return /background(-color)?\s*:(?!\s*none|\s*transparent)/.test(s) && /border(?!-radius)[^:]*:/.test(s);
+    return /background(-color)?\s*:(?!\s*(none|transparent))/.test(s) || /(^|;)\s*border\s*:\s*[1-9]/.test(s);
   }
   function compterBoites(el) {
     if (!(el instanceof HTMLElement)) return 0;
@@ -94,7 +94,7 @@
   function couperTableau(tab) {
     var corps = tab.tBodies[0]; if (!corps) return [tab];
     var lignes = [].slice.call(corps.rows);
-    if (lignes.length <= LIGNES_PAR_PAQUET + 1) return [tab];
+    if (lignes.length <= LIGNES_PAR_PAQUET) return [tab];
     var paquets = [];
     for (var i = 0; i < lignes.length; i += LIGNES_PAR_PAQUET) {
       var t = tab.cloneNode(false);
@@ -158,6 +158,7 @@
     var deja = {}, n0 = 0;
     var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
       var p = n.parentElement;
+      if (p && /flex|grid/.test(getComputedStyle(p).display)) return NodeFilter.FILTER_REJECT;   // texte posé dans une ligne flexible : ne pas le couper
       if (!p || !n.textContent.trim() || p.closest('h1, h2, h3, h4, button, a, summary, label, input, select, textarea, th, .v2-rappel, .v2-famille, .v2-mot, .quiz-module-bloc, .v2-etapes-barre, .liste-num, [data-v2-quiz]')) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     } });
@@ -187,6 +188,7 @@
       var bl = parseFloat(cs.borderLeftWidth);
       if (bl >= 3 && cs.borderLeftColor !== cs.borderTopColor) { el.style.borderLeftWidth = cs.borderTopWidth || '1px'; el.style.borderLeftColor = cs.borderTopColor; el.style.borderLeftStyle = cs.borderTopStyle; }
       else if (bl >= 3 && parseFloat(cs.borderTopWidth) < 1) { el.style.borderLeft = '0'; if (parseFloat(cs.paddingLeft) > 18) el.style.paddingLeft = '0'; }
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !/checkbox|radio|hidden/.test(el.type)) { el.style.minHeight = '48px'; }
       if (/^(BUTTON|A)$/.test(el.tagName) && !el.classList.contains('v2-mot')) {
         var r = el.getBoundingClientRect(); if (r.height && r.height < 48 && cs.display !== 'inline') el.style.minHeight = '48px';
         if (el.tagName === 'A' && cs.display === 'inline' && el.closest('p, li')) { /* lien dans une phrase : laissé en ligne */ }
@@ -214,7 +216,8 @@
       var h = /^H[3-4]$/.test(u.tagName) ? u : (u.querySelector && u.querySelector('h3, h4'));
       if (h && h.textContent.trim()) {
         var t = h.textContent.replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu, '').replace(/^\s*[\d.]+\s*[—-]?\s*/, '').trim();
-        return t.split(/\s+/).slice(0, 2).join(' ').replace(/[:—–-]+$/, '');
+        var m = t.split(/\s+/).filter(function (x) { return /[\p{L}]{3,}/u.test(x); })[0] || '';
+        return m.replace(/[:—–,;.&-]+$/, '');
       }
     }
     return '';
@@ -228,7 +231,7 @@
       if (n.nodeType === 8) return;
       if (n.nodeType === 3) { var p = document.createElement('p'); p.appendChild(n); n = p; }
       if (estGrille(n)) { [].slice.call(n.children).forEach(function (c) { unites.push(c); }); n.remove(); return; }
-      if (n.tagName === 'TABLE' && !estProtege(n)) { couperTableau(n).forEach(function (t) { unites.push(t); }); return; }
+      if (n.tagName === 'TABLE') { couperTableau(n).forEach(function (t) { unites.push(t); }); return; }
       if (n instanceof HTMLElement && n.querySelector('table') && n.querySelectorAll('table').length === 1 && !estBoite(n)) {
         var tab = n.querySelector('table');
         var morceaux = couperTableau(tab);
@@ -250,12 +253,19 @@
       cur.push(u); m += um; b += ub;
     });
     fermer();
-    // fusionne une petite dernière étape
-    if (etapes.length > 1 && !menu) {
-      var der = etapes[etapes.length - 1], tm = der.reduce(function (s, u) { return s + mots(u.textContent); }, 0);
-      var tb = der.reduce(function (s, u) { return s + compterBoites(u); }, 0);
-      var av = etapes[etapes.length - 2], am = av.reduce(function (s, u) { return s + mots(u.textContent); }, 0), ab = av.reduce(function (s, u) { return s + compterBoites(u); }, 0);
-      if (tm < 40 && am + tm <= BUDGET_MOTS + 40 && ab + tb <= BUDGET_BOITES) { etapes.pop(); [].push.apply(av, der); }
+    // fusionne les petites étapes voisines tant que le budget est respecté
+    if (!menu) {
+      var poids = function (e) { return { m: e.reduce(function (s, u) { return s + mots(u.textContent); }, 0), b: e.reduce(function (s, u) { return s + compterBoites(u); }, 0) }; };
+      var change = true;
+      while (change && etapes.length > 1) {
+        change = false;
+        for (var k = 0; k < etapes.length - 1; k++) {
+          var a = poids(etapes[k]), c = poids(etapes[k + 1]);
+          if ((a.m < 70 || c.m < 70) && a.m + c.m <= BUDGET_MOTS + 30 && a.b + c.b <= BUDGET_BOITES) {
+            [].push.apply(etapes[k], etapes[k + 1]); etapes.splice(k + 1, 1); change = true; break;
+          }
+        }
+      }
     }
     return etapes;
   }
@@ -320,7 +330,8 @@
     entete.innerHTML = (window.V2rappel ? window.V2rappel(idSection) : '') + '<span class="v2-famille">' + famille(titre) + '</span>';
     lecon.insertBefore(entete, lecon.firstChild);
     var total = etapes.reduce(function (s, u) { return s + u.reduce(function (a, x) { return a + mots(x.textContent); }, 0); }, 0);
-    if (etapes.length <= 1 || (total < 230 && !menu)) {
+    var totalBoites = etapes.reduce(function (s, u) { return s + u.reduce(function (a, x) { return a + compterBoites(x); }, 0); }, 0);
+    if (etapes.length <= 1 || (total < 230 && totalBoites <= BUDGET_BOITES && !menu)) {
       etapes.forEach(function (u) { u.forEach(function (x) { lecon.appendChild(x); }); });
     } else {
       lecon.appendChild(construire(lecon, etapes, menu));

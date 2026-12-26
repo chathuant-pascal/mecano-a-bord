@@ -27,7 +27,7 @@
   color: var(--texte-secondaire); font: 600 16px var(--police); cursor: pointer; padding: 4px 2px; line-height: 1.15;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; }
 .v2-pastille-num { font-weight: 800; font-size: 18px; }
-.v2-pastille-nom { white-space: nowrap; }
+.v2-pastille-nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 2px; }
 /* Écran étroit : seulement les numéros (le titre de l'étape est écrit juste dessous) */
 @media (max-width: 400px) { .v2-pastilles:has(> button:nth-child(5)) .v2-pastille-nom { display: none; } }
 @media (max-width: 360px) { .v2-pastilles:has(> button:nth-child(4)) .v2-pastille-nom { display: none; } }

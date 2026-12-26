@@ -327,7 +327,7 @@
     if (vb) { ev.preventDefault(); ouvrirVisionneuse('video', vb.getAttribute('data-v2-video'), vb.getAttribute('data-v2-titre'), vb); return; }
     // Fiche PDF de la formation (même site) : affichée dans la page
     var a = ev.target.closest('a[href]');
-    if (a && /(^|\/)assets\/pdfs\//.test(a.getAttribute('href'))) {
+    if (a && /(^|\/)(assets\/pdfs|fiches)\/[^/]+\.html$/.test(a.getAttribute('href'))) {
       ev.preventDefault();
       ouvrirVisionneuse('page', a.getAttribute('href'), a.textContent.replace(/^[⬇\s]+/, '').trim(), a);
       return;

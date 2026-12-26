@@ -1,0 +1,9 @@
+/* V2 (essai) — Fiches PDF : même contenu, lecture à l'écran plus confortable.
+   À l'écran seulement : texte 16 px minimum, aucune barre colorée, boutons ≥ 48 px.
+   À l'impression : mise en page d'origine (format A4) inchangée. */
+@media screen {
+  body, body * { font-size: max(16px, 1em) !important; line-height: 1.5; }
+  h1 { font-size: 22px !important; }
+  h2 { font-size: 19px !important; }
+  button, .btn, a.btn, .btn-print, .print-btn { min-height: 48px; }
+}

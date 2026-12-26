@@ -257,7 +257,7 @@
       if (n.nodeType === 3 && !n.textContent.trim()) return;
       if (n.nodeType === 8) return;
       if (n.nodeType === 3) { var p = document.createElement('p'); p.appendChild(n); n = p; }
-      if (estGrille(n)) { [].slice.call(n.children).forEach(function (c) { unites.push(c); }); n.remove(); return; }
+      if (estGrille(n)) { [].slice.call(n.children).forEach(function (c) { n.parentNode.insertBefore(c, n); unites.push(c); }); n.remove(); return; }
       if (n.tagName === 'TABLE') { couperTableau(n).forEach(function (t) { unites.push(t); }); return; }
       if (n instanceof HTMLElement && n.querySelector('table') && n.querySelectorAll('table').length === 1 && !estBoite(n)) {
         var tab = n.querySelector('table');
@@ -279,6 +279,7 @@
         else fermer();
       }
       cur.push(u); m += um; b += ub;
+      if (window.__v2debug) window.__v2debug.push((u.tagName || '#') + ' m=' + um + ' b=' + ub + ' → étape ' + (etapes.length + 1) + ' (m=' + m + ', b=' + b + ')');
     });
     fermer();
     // fusionne les petites étapes voisines tant que le budget est respecté
@@ -483,5 +484,5 @@
     } catch (e) { if (window.console) console.warn('V2 : présentation d\'origine gardée', e); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
-  window.v2Restructurer = { traiterLecon: traiterLecon, termes: termes };
+  window.v2Restructurer = { traiterLecon: traiterLecon, termes: termes, compterBoites: compterBoites, estBoite: estBoite, estGrille: estGrille };
 })();

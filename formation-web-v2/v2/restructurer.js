@@ -1,0 +1,430 @@
+/* ================================================================
+   V2 (essai) — Nouvelle présentation automatique des leçons
+   Pour chaque leçon (modules, panneaux des Modules 4 et 6, bonus) :
+   - rappel du module (image réduite de l'en-tête) + famille (Je fais…)
+   - découpage en petites étapes « Étape X sur N » (ou menu pour 3.1 / 3.2)
+   - 5 encadrés au plus par étape, tableaux longs coupés par paquets
+   - paragraphes longs : 1re phrase visible, la suite dans « Comprendre pourquoi »
+   - consignes de sécurité et réponses des quiz jamais repliées
+   - texte 16 px minimum, aucune barre colorée, zones tactiles ≥ 48 px
+   - mots du dictionnaire à toucher
+   AUCUN texte n'est supprimé ni modifié : les éléments sont seulement
+   déplacés ou regroupés. Les quiz, le déblocage, la licence et la
+   progression (index.html) ne sont pas touchés.
+================================================================ */
+(function () {
+  'use strict';
+
+  var BUDGET_MOTS = 220, BUDGET_BOITES = 5, LIGNES_PAR_PAQUET = 4, MOTS_PARAGRAPHE_LONG = 45;
+  var LECONS_MENU = ['3.1', '3.2'];          // découpées en petites pages avec un menu
+  var FAMILLES = [
+    [/\b4\.(1|2[a-f])\b|\b2\.2\b|\b3\.2\b|\b5\.3\b|\b5\.6\b|\b6\.6\b|Fiche Personnelle|^Bonus #(1|3)\b/, '🔧 Je fais'],
+    [/\b4\.3\b|\b4\.6\b|\b5\.5\b|^Bonus #6\b/, '🚨 Je réagis'],
+  ];
+  var MODELES = ['panel-4-2a', 'panel-4-3', 'panel-4-4'];   // déjà refaits à la main (lecons-module4.js)
+
+  function mots(t) { return (t || '').replace(/[^\p{L}\p{N}'’-]+/gu, ' ').trim().split(/\s+/).filter(Boolean).length; }
+  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9%]+/g, ' ').trim(); }
+  function famille(titre) {
+    for (var i = 0; i < FAMILLES.length; i++) if (FAMILLES[i][0].test(titre)) return FAMILLES[i][1];
+    return '💡 Je comprends';
+  }
+  function numeroLecon(titre) { var m = /(\d\.\d+[a-g]?)\s+—/.exec(titre || ''); return m ? m[1] : ''; }
+
+  // ── Sécurité et réponses des quiz : jamais repliées ──
+  var RE_SECURITE = /🚨|⛔|☠|\bNE\s+(JAMAIS|PAS)\b|\bJAMAIS\b|\bsécurité\b|\bARRÊT IMMÉDIAT\b|\bbrûlure|\bélectrocution|\bmortel/;
+  function estProtege(el) {
+    if (el.hasAttribute && (el.hasAttribute('data-v2-quiz') || el.querySelector && el.querySelector('[data-v2-quiz]'))) return true;
+    return RE_SECURITE.test(el.textContent || '');
+  }
+  // Repère dans un module le passage qui contient la réponse de chaque question du quiz
+  var VIDES = ' les des une un le la de du et en au aux pour par sur avec sans que qui est sont ton ta tes son sa ses il elle on ce cette ces dans plus ne pas ou a l d '.split(' ');
+  function motsCles(t) { return norm(t).split(' ').filter(function (m) { return m.length > 2 && VIDES.indexOf(m) === -1; }); }
+  function marquerReponsesQuiz(section) {
+    var ids = { module0: 'm0', module1: 'e1', module2: 'e2', module3: 'e3', module4: 'e4', module5: 'e5', module6: 'e6', module7: 'm7' };
+    var qz = window.quizzesModules && window.quizzesModules[ids[section.id]];
+    if (!qz) return [];
+    var blocs = [].slice.call(section.querySelectorAll('p, li, td, .bloc-solution, .bloc-probleme, .regle-texte, .regle-detail, div'))
+      .filter(function (b) { return !b.closest('.quiz-module-bloc') && b.textContent.trim() && !b.querySelector('p, li, td, div, table'); });
+    var resultats = [];
+    qz.questions.forEach(function (q, k) {
+      var rep = motsCles(q.options[q.correcte]), ques = motsCles(q.texte), meilleur = null, score = 0;
+      blocs.forEach(function (b) {
+        var t = ' ' + norm(b.textContent) + ' ';
+        var r = rep.filter(function (m) { return t.indexOf(' ' + m) !== -1; }).length / Math.max(1, rep.length);
+        var s = ques.filter(function (m) { return t.indexOf(' ' + m) !== -1; }).length / Math.max(1, ques.length);
+        var total = r * 2 + s;
+        if (r >= 0.5 || (r >= 0.25 && s >= 0.4)) {
+          b.setAttribute('data-v2-quiz', String(k + 1));          // tous les passages proches restent visibles
+          if (total > score) { score = total; meilleur = b; }
+        }
+      });
+      if (meilleur) meilleur.setAttribute('data-v2-quiz', String(k + 1));
+      resultats.push({ question: q.texte, reponse: q.options[q.correcte], trouve: !!meilleur, passage: meilleur ? meilleur.textContent.trim().slice(0, 140) : null });
+    });
+    return resultats;
+  }
+  window.v2ReponsesQuiz = {};
+
+  // ── Encadrés : un élément avec fond ou bordure visibles ──
+  function estBoite(el) {
+    if (!(el instanceof HTMLElement)) return false;
+    if (/^(TABLE|DETAILS|IMG|IFRAME|BUTTON|H[1-6])$/.test(el.tagName)) return el.tagName === 'TABLE';
+    var cl = el.className || '';
+    if (/\b(bloc-[a-z-]+|bc-etape|v2-carte|encadre-[a-z-]+|question-carte|formation-galerie-photos)\b/.test(cl)) return true;
+    var s = el.getAttribute('style') || '';
+    return /background(-color)?\s*:(?!\s*none|\s*transparent)/.test(s) && /border(?!-radius)[^:]*:/.test(s);
+  }
+  function compterBoites(el) {
+    if (!(el instanceof HTMLElement)) return 0;
+    if (el.tagName === 'TABLE') return Math.max(1, el.querySelectorAll('tbody tr').length);
+    if (estBoite(el)) return 1;
+    var n = 0; [].forEach.call(el.children, function (c) { n += compterBoites(c); }); return n;
+  }
+
+  // ── Grilles de cartes : aplaties pour pouvoir répartir les cartes ──
+  function estGrille(el) {
+    if (!(el instanceof HTMLElement) || el.tagName !== 'DIV' || estBoite(el)) return false;
+    var s = (el.getAttribute('style') || '') + ' ' + (el.className || '');
+    var enfantsBoites = [].filter.call(el.children, estBoite).length;
+    return (/display\s*:\s*(grid|flex)/.test(s) || el.children.length >= 3) && enfantsBoites >= 3 && enfantsBoites >= el.children.length - 1;
+  }
+
+  // ── Tableau long : coupé en paquets de lignes (même en-tête) ──
+  function couperTableau(tab) {
+    var corps = tab.tBodies[0]; if (!corps) return [tab];
+    var lignes = [].slice.call(corps.rows);
+    if (lignes.length <= LIGNES_PAR_PAQUET + 1) return [tab];
+    var paquets = [];
+    for (var i = 0; i < lignes.length; i += LIGNES_PAR_PAQUET) {
+      var t = tab.cloneNode(false);
+      if (tab.tHead) t.appendChild(tab.tHead.cloneNode(true));
+      var b = corps.cloneNode(false);
+      lignes.slice(i, i + LIGNES_PAR_PAQUET).forEach(function (l) { b.appendChild(l); });
+      t.appendChild(b); t.setAttribute('data-v2-paquet', (i / LIGNES_PAR_PAQUET + 1) + '/' + Math.ceil(lignes.length / LIGNES_PAR_PAQUET));
+      paquets.push(t);
+    }
+    return paquets;
+  }
+
+  // ── Paragraphe long : 1re phrase visible, la suite dans « Comprendre pourquoi » ──
+  function raccourcir(el) {
+    if (!(el instanceof HTMLElement) || estProtege(el)) return;
+    if (!/^(P|DIV|LI|SPAN)$/.test(el.tagName) || el.querySelector('p, div, ul, ol, table, img, iframe, input, button, details, h3, h4')) return;
+    var texte = el.textContent;
+    if (mots(texte) < MOTS_PARAGRAPHE_LONG) return;
+    var m = /^[\s\S]{25,}?[.!?…](?=\s+["«A-ZÀ-ÖØ-Þ0-9])/.exec(texte);
+    if (!m || mots(texte.slice(m[0].length)) < 20) return;
+    // trouve la position dans les nœuds texte
+    var reste = m[0].length, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, debut = null;
+    while ((n = w.nextNode())) { if (reste <= n.textContent.length) { debut = { n: n, o: reste }; break; } reste -= n.textContent.length; }
+    if (!debut) return;
+    var r = document.createRange(); r.setStart(debut.n, debut.o); r.setEnd(el, el.childNodes.length);
+    var suite = r.extractContents();
+    var d = document.createElement('details'); d.className = 'v2-plus v2-plus-court';
+    d.innerHTML = '<summary>Comprendre pourquoi</summary><div class="v2-contenu"></div>';
+    var p = document.createElement(el.tagName === 'LI' ? 'span' : 'p'); p.appendChild(suite); d.lastChild.appendChild(p);
+    el.appendChild(d);
+  }
+
+  // ── Mots du dictionnaire ──
+  var TERMES = null;
+  var EXCLUS = /^(Réservoir|Moteur thermique|Moteur électrique|Batterie 12V|Basse tension|Tension haute|Planification de charge|Panneau de commande|Commodo|Borne publique|Calandre|Régénération|Câble de recharge|Huile moteur|Rodage)$/i;
+  function termes() {
+    if (TERMES) return TERMES;
+    TERMES = [];
+    var D = window.DICO; if (!D) return TERMES;
+    var vus = {};
+    function ajouter(base, terme) {
+      base = base.trim(); if (!base || vus[base.toLowerCase()] || EXCLUS.test(base)) return;
+      var sigle = /^[A-Z0-9]{2,5}$/.test(base);
+      if (!sigle && base.length < 5) return;
+      vus[base.toLowerCase()] = true;
+      var radical = base.replace(/[sx]$/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      TERMES.push({ terme: terme, re: new RegExp('(^|[^\\p{L}])(' + radical + (sigle ? '' : '(?:s|x|es)?') + ')(?![\\p{L}])', sigle ? 'u' : 'iu') });
+    }
+    D.sections.forEach(function (s) {
+      if ([11, 16, 17].indexOf(s.numero) !== -1) return;
+      s.mots.forEach(function (m) {
+        var t = m.terme;
+        ajouter(t.split(/\s+\(|\s+—\s+|\s+\/\s+/)[0], t);
+        var par = /\(([^)]{2,20})\)/.exec(t); if (par && !/\d/.test(par[1])) ajouter(par[1].split(/\s*\/\s*/)[0], t);
+      });
+    });
+    TERMES.sort(function (a, b) { return b.re.source.length - a.re.source.length; });
+    return TERMES;
+  }
+  function lierMots(racine) {
+    var deja = {}, n0 = 0;
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var p = n.parentElement;
+      if (!p || !n.textContent.trim() || p.closest('h1, h2, h3, h4, button, a, summary, label, input, select, textarea, th, .v2-rappel, .v2-famille, .v2-mot, .quiz-module-bloc, .v2-etapes-barre, .liste-num, [data-v2-quiz]')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    } });
+    var noeuds = []; while (w.nextNode()) noeuds.push(w.currentNode);
+    noeuds.forEach(function (n) {
+      if (n0 >= 10) return;
+      termes().some(function (x) {
+        if (deja[x.terme]) return false;
+        var m = x.re.exec(n.textContent); if (!m) return false;
+        var debut = m.index + m[1].length, fin = debut + m[2].length;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'v2-mot'; b.setAttribute('data-terme', x.terme); b.textContent = m[2];
+        var apres = n.splitText(debut); apres.textContent = apres.textContent.slice(m[2].length);
+        n.parentNode.insertBefore(b, apres);
+        deja[x.terme] = true; n0++;
+        return true;
+      });
+    });
+    return n0;
+  }
+
+  // ── Mise en forme : 16 px minimum, pas de barre colorée, zones tactiles ──
+  function normaliser(racine) {
+    racine.querySelectorAll('*').forEach(function (el) {
+      if (el.closest('svg, .quiz-module-bloc')) return;
+      var cs = getComputedStyle(el);
+      if (parseFloat(cs.fontSize) < 16 && el.textContent.trim()) el.style.fontSize = '16px';
+      var bl = parseFloat(cs.borderLeftWidth);
+      if (bl >= 3 && cs.borderLeftColor !== cs.borderTopColor) { el.style.borderLeftWidth = cs.borderTopWidth || '1px'; el.style.borderLeftColor = cs.borderTopColor; el.style.borderLeftStyle = cs.borderTopStyle; }
+      else if (bl >= 3 && parseFloat(cs.borderTopWidth) < 1) { el.style.borderLeft = '0'; if (parseFloat(cs.paddingLeft) > 18) el.style.paddingLeft = '0'; }
+      if (/^(BUTTON|A)$/.test(el.tagName) && !el.classList.contains('v2-mot')) {
+        var r = el.getBoundingClientRect(); if (r.height && r.height < 48 && cs.display !== 'inline') el.style.minHeight = '48px';
+        if (el.tagName === 'A' && cs.display === 'inline' && el.closest('p, li')) { /* lien dans une phrase : laissé en ligne */ }
+      }
+    });
+  }
+
+  // ── Étapes ──
+  function barre(titres) {
+    return '<div class="v2-etapes-barre"><div class="v2-compteur" aria-live="polite">Étape 1 sur ' + titres.length + '</div>' +
+      '<div class="v2-pastilles">' + titres.map(function (t, k) {
+        return '<button type="button" data-v2-aller="' + (k + 1) + '"' + (k === 0 ? ' aria-current="step"' : '') + ' aria-label="Étape ' + (k + 1) + (t ? ' : ' + t.replace(/"/g, '') : '') + '"><span class="v2-pastille-num">' + (k + 1) + '</span>' +
+          (t ? '<span class="v2-pastille-nom">' + t.replace(/</g, '&lt;') + '</span>' : '') + '</button>';
+      }).join('') + '</div></div>';
+  }
+  function suite(n, total, titreSuivant) {
+    var d = document.createElement('div'); d.className = 'v2-suite';
+    d.innerHTML = (n > 1 ? '<button type="button" class="v2-bouton" data-v2-precedent>← Précédent</button>' : '') +
+      (n < total ? '<button type="button" class="v2-bouton plein" data-v2-suivant>' + (titreSuivant ? 'Suite : ' + titreSuivant.replace(/</g, '&lt;') : 'Suivant') + ' →</button>' : '');
+    return d;
+  }
+  function etiquette(unites) {
+    for (var i = 0; i < unites.length; i++) {
+      var u = unites[i];
+      var h = /^H[3-4]$/.test(u.tagName) ? u : (u.querySelector && u.querySelector('h3, h4'));
+      if (h && h.textContent.trim()) {
+        var t = h.textContent.replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu, '').replace(/^\s*[\d.]+\s*[—-]?\s*/, '').trim();
+        return t.split(/\s+/).slice(0, 2).join(' ').replace(/[:—–-]+$/, '');
+      }
+    }
+    return '';
+  }
+
+  function decouper(lecon, corps, menu) {
+    // Unités = éléments de premier niveau ; les grilles de cartes et les tableaux longs sont répartis.
+    var unites = [];
+    [].slice.call(corps.childNodes).forEach(function (n) {
+      if (n.nodeType === 3 && !n.textContent.trim()) return;
+      if (n.nodeType === 8) return;
+      if (n.nodeType === 3) { var p = document.createElement('p'); p.appendChild(n); n = p; }
+      if (estGrille(n)) { [].slice.call(n.children).forEach(function (c) { unites.push(c); }); n.remove(); return; }
+      if (n.tagName === 'TABLE' && !estProtege(n)) { couperTableau(n).forEach(function (t) { unites.push(t); }); return; }
+      if (n instanceof HTMLElement && n.querySelector('table') && n.querySelectorAll('table').length === 1 && !estBoite(n)) {
+        var tab = n.querySelector('table');
+        var morceaux = couperTableau(tab);
+        if (morceaux.length > 1) { var av = [].slice.call(n.childNodes); unites.push(n); av.forEach(function () {}); tab.replaceWith(morceaux[0]); for (var k = 1; k < morceaux.length; k++) { var cl = n.cloneNode(false); cl.appendChild(morceaux[k]); unites.push(cl); } return; }
+      }
+      unites.push(n);
+    });
+    var etapes = [], cur = [], m = 0, b = 0;
+    function fermer() { if (cur.length) etapes.push(cur); cur = []; m = 0; b = 0; }
+    unites.forEach(function (u, i) {
+      var um = mots(u.textContent), ub = compterBoites(u), titre = /^H[2-4]$/.test(u.tagName);
+      if (cur.length && (titre && (m >= 90 || menu)) ) fermer();
+      else if (cur.length && !titre && ((m + um > BUDGET_MOTS && m >= 60) || (b + ub > BUDGET_BOITES))) {
+        // un titre resté seul en fin d'étape part avec la suite
+        var dernier = cur[cur.length - 1];
+        if (/^H[3-4]$/.test(dernier.tagName)) { cur.pop(); fermer(); cur.push(dernier); m = mots(dernier.textContent); }
+        else fermer();
+      }
+      cur.push(u); m += um; b += ub;
+    });
+    fermer();
+    // fusionne une petite dernière étape
+    if (etapes.length > 1 && !menu) {
+      var der = etapes[etapes.length - 1], tm = der.reduce(function (s, u) { return s + mots(u.textContent); }, 0);
+      var tb = der.reduce(function (s, u) { return s + compterBoites(u); }, 0);
+      var av = etapes[etapes.length - 2], am = av.reduce(function (s, u) { return s + mots(u.textContent); }, 0), ab = av.reduce(function (s, u) { return s + compterBoites(u); }, 0);
+      if (tm < 40 && am + tm <= BUDGET_MOTS + 40 && ab + tb <= BUDGET_BOITES) { etapes.pop(); [].push.apply(av, der); }
+    }
+    return etapes;
+  }
+
+  function construire(lecon, etapes, menu) {
+    var titres = etapes.map(etiquette);
+    var g = document.createElement('div'); g.className = 'v2-etapes'; g.setAttribute('data-v2-etapes', ''); g.setAttribute('data-v2-etape', '1');
+    if (menu) g.classList.add('v2-etapes-menu');
+    g.innerHTML = barre(menu ? etapes.map(function () { return ''; }) : titres);
+    etapes.forEach(function (units, k) {
+      var s = document.createElement('section'); s.className = 'v2-etape'; if (k) s.hidden = true;
+      units.forEach(function (u) { s.appendChild(u); });
+      if (menu) s.insertBefore(menuRetour(), s.firstChild);
+      s.appendChild(suite(k + 1, etapes.length, titres[k + 1]));
+      g.appendChild(s);
+    });
+    if (menu) {
+      // Première page : le menu de la leçon (les parties), puis les parties une par une
+      var sm = document.createElement('section'); sm.className = 'v2-etape v2-menu v2-menu-lecon';
+      sm.innerHTML = '<h3>Les parties de cette leçon</h3><div class="v2-menu-liste">' + titresComplets(etapes).map(function (t, k) {
+        return '<button type="button" class="v2-menu-item" data-v2-aller="' + (k + 2) + '"><span class="v2-menu-emoji">' + (k + 1) + '</span><span class="v2-menu-texte"><span class="v2-menu-titre">' + t.replace(/</g, '&lt;') + '</span></span><span class="v2-menu-fleche" aria-hidden="true">›</span></button>';
+      }).join('') + '</div>';
+      g.insertBefore(sm, g.querySelector('.v2-etape'));
+      g.querySelectorAll('.v2-etape').forEach(function (s, k) { s.hidden = k !== 0; });
+      g.querySelector('.v2-etapes-barre').outerHTML = barre(['Menu'].concat(etapes.map(function (u, k) { return String(k + 1); })));
+      g.querySelectorAll('.v2-etape').forEach(function (s, k) {
+        var anc = s.querySelector(':scope > .v2-suite'); if (anc) anc.remove();
+        if (k) s.appendChild(suite(k + 1, etapes.length + 1, k < etapes.length ? titresComplets(etapes)[k] : ''));
+      });
+      g.querySelectorAll('.v2-pastilles button').forEach(function (bt, k) { if (k) bt.querySelector('.v2-pastille-num').textContent = k; });
+    }
+    return g;
+  }
+  function titresComplets(etapes) {
+    return etapes.map(function (u, k) {
+      var h = null;
+      for (var i = 0; i < u.length && !h; i++) h = /^H[3-4]$/.test(u[i].tagName) ? u[i] : (u[i].querySelector && u[i].querySelector('h3, h4'));
+      return h ? h.textContent.trim() : 'Partie ' + (k + 1);
+    });
+  }
+  function menuRetour() {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'v2-bouton v2-retour-menu'; b.setAttribute('data-v2-aller', '1');
+    b.textContent = '☰ Menu de la leçon'; return b;
+  }
+
+  // ── Une leçon ──
+  function traiterLecon(lecon, idSection, titre) {
+    if (lecon.getAttribute('data-v2-fait')) return;
+    lecon.setAttribute('data-v2-fait', '1');
+    lecon.classList.add('v2', 'v2-lecon');
+    var h2 = lecon.querySelector(':scope > h2, :scope > .lecon-titre');
+    var num = numeroLecon(titre);
+    var menu = LECONS_MENU.indexOf(num) !== -1;
+    // corps = tout ce qui suit le titre
+    var corps = document.createElement('div');
+    var n = h2 ? h2.nextSibling : lecon.firstChild;
+    while (n) { var s = n.nextSibling; corps.appendChild(n); n = s; }
+    // paragraphes longs raccourcis (avant découpage)
+    [].slice.call(corps.querySelectorAll('p, li, .bloc-solution, .bloc-probleme, .regle-detail, .regle-texte, div')).forEach(raccourcir);
+    var etapes = decouper(lecon, corps, menu);
+    var entete = document.createElement('div'); entete.className = 'v2-entete-lecon';
+    entete.innerHTML = (window.V2rappel ? window.V2rappel(idSection) : '') + '<span class="v2-famille">' + famille(titre) + '</span>';
+    lecon.insertBefore(entete, lecon.firstChild);
+    var total = etapes.reduce(function (s, u) { return s + u.reduce(function (a, x) { return a + mots(x.textContent); }, 0); }, 0);
+    if (etapes.length <= 1 || (total < 230 && !menu)) {
+      etapes.forEach(function (u) { u.forEach(function (x) { lecon.appendChild(x); }); });
+    } else {
+      lecon.appendChild(construire(lecon, etapes, menu));
+    }
+    lierMots(lecon);
+    normaliser(lecon);
+  }
+
+  // ── Leçons d'un module (pages fixes) : du titre h2 au titre suivant ──
+  function traiterModule(section) {
+    if (!section || section.getAttribute('data-v2-fait')) return;
+    section.setAttribute('data-v2-fait', '1');
+    window.v2ReponsesQuiz[section.id] = marquerReponsesQuiz(section);
+    var wrap = section.querySelector('.module-wrapper, .contenu-module') || section;
+    var enfants = [].slice.call(wrap.children);
+    var lecon = null;
+    enfants.forEach(function (el) {
+      if (el.matches('h2.lecon-titre')) {
+        lecon = document.createElement('div'); lecon.className = 'v2-lecon-bloc';
+        lecon.setAttribute('data-v2-titre', el.textContent.trim());
+        wrap.insertBefore(lecon, el); lecon.appendChild(el); return;
+      }
+      if (el.matches('.quiz-module-bloc, .btn-pdf-zone, .souscapot-menu, .souscapot-panel, .garagiste-menu, .garagiste-panel, .module-page-header, .module-hero-img, script')) { lecon = null; return; }
+      if (lecon) lecon.appendChild(el);
+    });
+    wrap.querySelectorAll(':scope > .v2-lecon-bloc').forEach(function (l) { traiterLecon(l, section.id, l.getAttribute('data-v2-titre')); });
+    // Introduction du module (avant la 1re leçon) : mise en forme seulement
+    normaliser(wrap);
+  }
+  window.v2TraiterModule = traiterModule;
+
+  // ── Panneaux des Modules 4 et 6, fiches bonus : traités à l'ouverture ──
+  function traiterPanneau(id, idSection) {
+    var p = document.getElementById(id);
+    if (!p || MODELES.indexOf(id) !== -1 || p.querySelector('[data-v2-lecon]') || p.getAttribute('data-v2-fait')) return;
+    var h2 = p.querySelector('h2'); var titre = h2 ? h2.textContent.trim() : '';
+    if (!window.v2ReponsesQuiz[idSection]) window.v2ReponsesQuiz[idSection] = [];
+    // réponses du quiz : cherchées aussi dans le panneau
+    var tmp = document.getElementById(idSection);
+    if (tmp) marquerReponsesQuizDans(tmp, p, idSection);
+    traiterLecon(p, idSection, titre);
+  }
+  function marquerReponsesQuizDans(section, conteneur, idSection) {
+    var r = marquerReponsesQuiz(section);
+    var avant = window.v2ReponsesQuiz[idSection] || [];
+    r.forEach(function (x, k) { if (x.trouve || !avant[k]) avant[k] = x; });
+    window.v2ReponsesQuiz[idSection] = avant;
+  }
+  window.v2TraiterPanneau = traiterPanneau;
+  function envelopper(nom, idSection) {
+    var orig = window[nom]; if (typeof orig !== 'function' || orig.v2) return;
+    var f = function (id) { var r = orig.apply(this, arguments); try { traiterPanneau(id, idSection); } catch (e) { /* présentation d'origine gardée */ } return r; };
+    f.v2 = true; window[nom] = f;
+  }
+  function envelopperBonus() {
+    var orig = window.ouvrirBonus; if (typeof orig !== 'function' || orig.v2) return;
+    var f = function (index) {
+      var r = orig.apply(this, arguments);
+      try {
+        var c = document.getElementById('bonus-detail-contenu'), b = window.bonusData[index];
+        c.removeAttribute('data-v2-fait'); c.classList.remove('v2', 'v2-lecon');
+        traiterLecon(c, 'bonus', 'Bonus #' + b.num + ' — ' + b.titre);
+      } catch (e) { /* présentation d'origine gardée */ }
+      return r;
+    };
+    f.v2 = true; window.ouvrirBonus = f;
+  }
+
+  // ── Menu du Module 6 en grands boutons (comme le Module 4) ──
+  function menuModule6() {
+    var menu = document.getElementById('garagiste-menu');
+    if (!menu || menu.getAttribute('data-v2-fait')) return;
+    menu.setAttribute('data-v2-fait', '1');
+    var boutons = [].slice.call(menu.querySelectorAll('button'));
+    if (!boutons.length) return;
+    var titre = menu.querySelector('p'); var t = titre ? titre.textContent.trim() : '📋 Choisis une section';
+    var liste = document.createElement('div'); liste.className = 'v2-menu-liste';
+    boutons.forEach(function (b) {
+      var txt = b.textContent.trim(); var m = /^(\S+)\s+(\d\.\d+)\s+—\s+(.*)$/.exec(txt);
+      var nb = document.createElement('button'); nb.type = 'button'; nb.className = (b.className + ' v2-menu-item').trim();
+      nb.setAttribute('onclick', b.getAttribute('onclick'));
+      nb.innerHTML = m ? '<span class="v2-menu-emoji" aria-hidden="true">' + m[1] + '</span><span class="v2-menu-texte"><span class="v2-menu-titre"><span class="v2-menu-num">' + m[2] + '</span> — ' + m[3].replace(/</g, '&lt;') + '</span><span class="v2-menu-famille">' + famille(m[2] + ' — ').replace(/^\S+\s/, '') + '</span></span><span class="v2-menu-fleche" aria-hidden="true">›</span>'
+        : '<span class="v2-menu-texte"><span class="v2-menu-titre">' + txt.replace(/</g, '&lt;') + '</span></span><span class="v2-menu-fleche" aria-hidden="true">›</span>';
+      liste.appendChild(nb);
+    });
+    menu.removeAttribute('style'); menu.classList.add('v2');
+    menu.innerHTML = '<div class="v2-menu"><h2>' + t.replace(/</g, '&lt;') + '</h2></div>';
+    menu.firstChild.appendChild(liste);
+  }
+
+  function demarrer() {
+    try {
+      envelopper('afficherPanneauSousCapot', 'module4');
+      envelopper('afficherPanneauGaragiste', 'module6');
+      envelopperBonus();
+      ['module0', 'module1', 'module2', 'module3', 'module5'].forEach(function (id) { traiterModule(document.getElementById(id)); });
+      ['module4', 'module6'].forEach(function (id) {
+        var s = document.getElementById(id); if (!s) return;
+        window.v2ReponsesQuiz[id] = marquerReponsesQuiz(s);
+        normaliser(s.querySelector('.module-wrapper') || s);
+      });
+      menuModule6();
+    } catch (e) { if (window.console) console.warn('V2 : présentation d\'origine gardée', e); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+  window.v2Restructurer = { traiterLecon: traiterLecon, termes: termes };
+})();

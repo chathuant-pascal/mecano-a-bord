@@ -194,6 +194,10 @@
       var bl = parseFloat(cs.borderLeftWidth);
       if (bl >= 3 && cs.borderLeftColor !== cs.borderTopColor) { el.style.borderLeftWidth = cs.borderTopWidth || '1px'; el.style.borderLeftColor = cs.borderTopColor; el.style.borderLeftStyle = cs.borderTopStyle; }
       else if (bl >= 3 && parseFloat(cs.borderTopWidth) < 1) { el.style.borderLeft = '0'; if (parseFloat(cs.paddingLeft) > 18) el.style.paddingLeft = '0'; }
+      // Traits de séparation colorés : passés en gris (aucune barre colorée)
+      if (!el.textContent.trim() && !el.querySelector('img, iframe, input') && (parseFloat(cs.borderTopWidth) >= 2 || parseFloat(cs.borderBottomWidth) >= 2) && el.getBoundingClientRect().height <= 6) {
+        el.style.borderTopColor = '#333333'; el.style.borderBottomColor = '#333333'; el.style.borderTopWidth = '1px';
+      }
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !/checkbox|radio|hidden/.test(el.type)) { el.style.minHeight = '48px'; }
       if (/^(BUTTON|A)$/.test(el.tagName) && !el.classList.contains('v2-mot')) {
         var r = el.getBoundingClientRect(); if (r.height && r.height < 48 && cs.display !== 'inline') el.style.minHeight = '48px';
@@ -482,6 +486,13 @@
         normaliser(s.querySelector('.module-wrapper') || s);
       });
       menuModule6();
+      // Toutes les pages : texte 16 px minimum et aucune barre colorée, à chaque affichage
+      var orig = window.afficherSection;
+      if (typeof orig === 'function' && !orig.v2) {
+        var f = function (id) { var r = orig.apply(this, arguments); try { var s = document.getElementById(id); if (s) normaliser(s); } catch (e) {} return r; };
+        f.v2 = true; window.afficherSection = f;
+      }
+      ['accueil', 'sommaire', 'dashboard', 'bonus', 'felicitations', 'mentions-legales', 'module-verrouille', 'module7'].forEach(function (id) { var s = document.getElementById(id); if (s) normaliser(s); });
     } catch (e) { if (window.console) console.warn('V2 : présentation d\'origine gardée', e); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();

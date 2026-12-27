@@ -89,7 +89,7 @@ Légende : 🆕 texte ajouté · ✏️ texte réécrit · ⚠️ contradiction 
 
 ### Réponses des quiz
 - ✅ Module 1, question « Que signifie le sigle VIN ? » : phrase ajoutée le 26/12 dans la leçon 1.2, toujours visible, sous le tableau de la carte grise : « VIN veut dire Vehicle Identification Number : c'est le numéro d'identification de ta voiture. » (validé par Pascal).
-- ⚠️ Module 6, question 5 : la réponse « Des vérifications sur des pièces non visibles sans démontage » n'a pas été retrouvée mot pour mot. Passages les plus proches : leçon 6.3 (liste des 12 contrôles invisibles) et leçon 6.7 (tableau « Pourquoi invisible » : « Sans démonter les roues », « Sous la voiture »…). Décision de Pascal attendue, rien changé.
+- ⚠️ Module 6, question 5 : la réponse « Des vérifications sur des pièces non visibles sans démontage » n'a pas été retrouvée mot pour mot. Passages les plus proches : leçon 6.3 (liste des 12 contrôles invisibles) et leçon 6.7 (tableau « Pourquoi invisible » : « Sans démonter les roues », « Sous la voiture »…). ✅ Le 26/12, phrase ajoutée au début de la leçon 6.3, toujours visible (texte de Pascal) : « Un contrôle invisible, c'est la vérification d'une pièce qu'on ne peut pas voir sans démonter quelque chose ou lever la voiture. » Quiz inchangé (le contrôle automatique, qui cherche les mots exacts de la réponse, la marque encore « non trouvée » : l'idée est présente, en d'autres mots).
 - Toutes les autres réponses (36) ont été repérées et restent visibles.
 
 ### Étapes plus longues que prévu (375 px)
@@ -100,7 +100,7 @@ Légende : 🆕 texte ajouté · ✏️ texte réécrit · ⚠️ contradiction 
 
 ### Trouvé en chemin
 - ⚠️ Dans la version actuelle, une balise fermée trop tôt fait sortir les leçons 2.3 à 2.7 du cadre du Module 2 (sans effet visible, corrigé seulement dans la présentation V2).
-- ⚠️ Fiches PDF : mots interdits dans le texte d'origine (non modifiés). Recompté le 26/12 (le premier compte, « 10 », était faux) : « danger » ou « dangereux » 6 fois — fiche-voyants-capot (4), fiche-10-erreurs (1), fiche-15-gestes (1) ; « panne » 2 fois — checklist-entretien-mensuel (1), fiche-15-gestes (1). Propositions de remplacement données à Pascal, en attente de sa décision.
+- ⚠️ Fiches PDF : mots interdits dans le texte d'origine (non modifiés). Recompté le 26/12 (le premier compte, « 10 », était faux) : « danger » ou « dangereux » 6 fois — fiche-voyants-capot (4), fiche-10-erreurs (1), fiche-15-gestes (1) ; « panne » 2 fois — checklist-entretien-mensuel (1), fiche-15-gestes (1). ✅ Remplacés le 26/12 dans `formation-web-v2/fiches/` seulement (décision de Pascal) : « ROUGE = ARRÊT IMMÉDIAT », « 🔴 ARRÊT IMMÉDIAT — coupe le moteur dès que tu es en sécurité », « Rien d'inquiétant », « catalyseur menacé, risque de casse », « Catalyseur menacé », « avant que le problème s'aggrave », « reflets qui t'éblouissent la nuit », « réparations coûteuses ». Écran 375/320 px et impression A4 : rien ne déborde, même nombre de pages. « Dépanneuse » et « vidanger » gardés (autres mots). Les fiches de la version actuelle ne sont pas modifiées.
 - ⚙️ Fiches PDF de la V2 : copies dans `formation-web-v2/fiches/` (texte identique) ; à l'écran 16 px et sans barre colorée, impression inchangée.
 - ⚙️ Fiches bonus #1 à #9 : le rappel réduit utilise l'image de la page Bonus (pas d'image propre dans la version actuelle).
 

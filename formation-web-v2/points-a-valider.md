@@ -85,11 +85,11 @@ Légende : 🆕 texte ajouté · ✏️ texte réécrit · ⚠️ contradiction 
 
 ### Passage au « tu » (83 phrases, liste complète dans le rapport de l'étape 2)
 - ✏️ Leçons 3.1, 3.2, 4.2b, 4.2c, 4.2d, 4.2e et 2 phrases du Bonus #4.
-- ⚠️ Gardés au « vous » : les **questions à poser au garagiste** (Module 6, fiche « 10 questions »), les **phrases du garagiste** du dictionnaire, les **textes juridiques** (mentions légales et confidentialité).
+- ✅ Gardés au « vous » (accord de Pascal le 26/12) : les **questions à poser au garagiste** (Module 6, fiche « 10 questions »), les **phrases du garagiste** du dictionnaire, les **textes juridiques** (mentions légales et confidentialité).
 
 ### Réponses des quiz
-- ⚠️ Module 1, question « Que signifie le sigle VIN ? » : la réponse « Vehicle Identification Number » **n'apparaît dans aucune leçon** (seul « VIN » est écrit).
-- ⚠️ Module 6, question 5 : la réponse « Des vérifications sur des pièces non visibles sans démontage » n'a pas été retrouvée mot pour mot (la leçon 6.3 parle de « contrôles invisibles »).
+- ✅ Module 1, question « Que signifie le sigle VIN ? » : phrase ajoutée le 26/12 dans la leçon 1.2, toujours visible, sous le tableau de la carte grise : « VIN veut dire Vehicle Identification Number : c'est le numéro d'identification de ta voiture. » (validé par Pascal).
+- ⚠️ Module 6, question 5 : la réponse « Des vérifications sur des pièces non visibles sans démontage » n'a pas été retrouvée mot pour mot. Passages les plus proches : leçon 6.3 (liste des 12 contrôles invisibles) et leçon 6.7 (tableau « Pourquoi invisible » : « Sans démonter les roues », « Sous la voiture »…). Décision de Pascal attendue, rien changé.
 - Toutes les autres réponses (36) ont été repérées et restent visibles.
 
 ### Étapes plus longues que prévu (375 px)
@@ -100,7 +100,7 @@ Légende : 🆕 texte ajouté · ✏️ texte réécrit · ⚠️ contradiction 
 
 ### Trouvé en chemin
 - ⚠️ Dans la version actuelle, une balise fermée trop tôt fait sortir les leçons 2.3 à 2.7 du cadre du Module 2 (sans effet visible, corrigé seulement dans la présentation V2).
-- ⚠️ Fiches PDF : mots interdits dans le texte d'origine (non modifiés) — « danger » : fiche-voyants-capot (5), fiche-10-erreurs (2), fiche-15-gestes (2), checklist-entretien-mensuel (1).
+- ⚠️ Fiches PDF : mots interdits dans le texte d'origine (non modifiés). Recompté le 26/12 (le premier compte, « 10 », était faux) : « danger » ou « dangereux » 6 fois — fiche-voyants-capot (4), fiche-10-erreurs (1), fiche-15-gestes (1) ; « panne » 2 fois — checklist-entretien-mensuel (1), fiche-15-gestes (1). Propositions de remplacement données à Pascal, en attente de sa décision.
 - ⚙️ Fiches PDF de la V2 : copies dans `formation-web-v2/fiches/` (texte identique) ; à l'écran 16 px et sans barre colorée, impression inchangée.
 - ⚙️ Fiches bonus #1 à #9 : le rappel réduit utilise l'image de la page Bonus (pas d'image propre dans la version actuelle).
 
@@ -119,7 +119,7 @@ Faite à partir des modèles de pages de la cartographie du 25/12 (liste complè
 - ⚙️ **Pas de mode hors ligne dans la V2 d'essai** (pas de Service Worker) : sinon, sur le même site, il aurait pu effacer le cache hors ligne de la version actuelle. À remettre au remplacement.
 - ⚙️ L'ancien code des 3 leçons et du dictionnaire reste dans `index.html` de la V2, mais il n'est plus utilisé (remplacé par `v2/lecons-module4.js` et `v2/v2.js`). Nettoyage à prévoir au remplacement.
 - ⚙️ « Encadré » compté = carte visible (fond ou bordure). Les lignes « + … » à ouvrir ne sont pas comptées.
-- ⚙️ `docs-projet/CARTE_DES_BRANCHES.md` (branche `docs-backlog-010b`), `EVOLUTION.md` et `BACKLOG.md` n'ont **pas** été mis à jour : ils sont hors de `formation-web-v2/`, seul dossier autorisé pour les commits de ce chantier.
+- ⚙️ `EVOLUTION.md`, `BACKLOG.md` et la carte des branches : mise à jour autorisée par Pascal le 26/12, sur la branche `formation-v2` uniquement.
 
 ## Non vérifié
 
